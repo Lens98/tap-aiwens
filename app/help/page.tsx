@@ -18,12 +18,12 @@ const faqs = [
   {
     question: "How can I check my transaction?",
     answer:
-      "You will be able to review your recharge transactions from your GlobalRecharge account once transaction history is connected.",
+      "You will be able to review your recharge transactions from your Tap Aiwens account once transaction history is connected.",
   },
   {
     question: "What payment methods can I use?",
     answer:
-      "GlobalRecharge payment options will be displayed at checkout once payment processing is integrated.",
+      "Tap Aiwens payment options will be displayed at checkout once payment processing is integrated.",
   },
   {
     question: "What happens if I enter the wrong phone number?",
@@ -33,7 +33,7 @@ const faqs = [
   {
     question: "Can I purchase mobile data bundles?",
     answer:
-      "Yes. GlobalRecharge is designed to offer both mobile airtime and data bundles for supported countries and operators.",
+      "Yes. Tap Aiwens is designed to offer both mobile airtime and data bundles for supported countries and operators.",
   },
 ];
 
@@ -63,7 +63,7 @@ export default function HelpPage() {
 
         <div className="relative mx-auto max-w-7xl">
           <p className="mb-4 font-semibold tracking-widest text-blue-300">
-            GLOBALRECHARGE SUPPORT
+            Tap Aiwens SUPPORT
           </p>
 
           <h1 className="max-w-3xl text-4xl font-extrabold sm:text-6xl">
@@ -71,7 +71,7 @@ export default function HelpPage() {
           </h1>
 
           <p className="mt-6 max-w-2xl text-lg leading-8 text-gray-300">
-            Find answers to common questions, learn how GlobalRecharge works,
+            Find answers to common questions, learn how Tap Aiwens works,
             or reach out to our support team.
           </p>
 
@@ -138,7 +138,7 @@ export default function HelpPage() {
           </h2>
 
           <p className="mt-4 text-gray-500">
-            Find quick answers to your GlobalRecharge questions.
+            Find quick answers to your Tap Aiwens questions.
           </p>
         </div>
 
@@ -237,7 +237,7 @@ export default function HelpPage() {
 
             <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-5">
               <p className="text-sm leading-6 text-gray-300">
-                GlobalRecharge is currently under development. Some
+                Tap Aiwens is currently under development. Some
                 customer support and transaction features will become
                 available as the platform evolves.
               </p>
@@ -335,7 +335,7 @@ export default function HelpPage() {
           </div>
 
           <p className="text-sm text-gray-400">
-            © 2026 GlobalRecharge. All rights reserved.
+            © 2026 Tap Aiwens. All rights reserved.
           </p>
         </div>
       </footer>

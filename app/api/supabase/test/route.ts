@@ -44,7 +44,7 @@ export async function GET() {
 
     return NextResponse.json({
       success: true,
-      message: "GlobalRecharge successfully connected to Supabase!",
+      message: "Tap Aiwens successfully connected to Supabase!",
     });
   } catch (error) {
     console.error("Supabase connection error:", error);

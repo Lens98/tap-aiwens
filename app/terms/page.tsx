@@ -6,7 +6,7 @@ const sections = [
     title: "1. Acceptance of Terms",
     content: (
       <p>
-        By accessing or using GlobalRecharge, you agree to these Terms &
+        By accessing or using Tap Aiwens, you agree to these Terms &
         Conditions. If you do not agree, please do not use our services.
       </p>
     ),
@@ -16,7 +16,7 @@ const sections = [
     content: (
       <>
         <p>
-          GlobalRecharge provides a platform for customers to purchase mobile
+          Tap Aiwens provides a platform for customers to purchase mobile
           airtime and data bundles for supported countries and mobile operators.
         </p>
         <p>
@@ -36,7 +36,7 @@ const sections = [
           <li>Provide an accurate destination phone number.</li>
           <li>Select the correct country and mobile operator.</li>
           <li>Review the recharge amount and order details before payment.</li>
-          <li>Use GlobalRecharge only for lawful purposes.</li>
+          <li>Use Tap Aiwens only for lawful purposes.</li>
           <li>Keep your account login information secure.</li>
         </ul>
         <p>
@@ -123,7 +123,7 @@ const sections = [
     title: "8. Third-Party Providers",
     content: (
       <p>
-        GlobalRecharge relies on third-party providers, including payment
+        Tap Aiwens relies on third-party providers, including payment
         processors and mobile recharge service providers, to deliver parts of
         the service. Their systems, availability, and terms may affect order
         processing. We are not responsible for interruptions originating
@@ -154,7 +154,7 @@ const sections = [
     title: "10. Service Availability",
     content: (
       <p>
-        We aim to keep GlobalRecharge available and reliable, but we do not
+        We aim to keep Tap Aiwens available and reliable, but we do not
         guarantee uninterrupted or error-free service. We may modify,
         temporarily suspend, or discontinue features when necessary for
         maintenance, security, or operational reasons.
@@ -165,7 +165,7 @@ const sections = [
     title: "11. Limitation of Liability",
     content: (
       <p>
-        To the extent permitted by applicable law, GlobalRecharge is not liable
+        To the extent permitted by applicable law, Tap Aiwens is not liable
         for indirect, incidental, or consequential losses arising from the use
         of the platform. Nothing in these terms excludes liability that cannot
         legally be excluded or limits any consumer rights that apply to you.
@@ -219,13 +219,13 @@ export default function TermsPage() {
       <section className="bg-gradient-to-br from-[#071a3d] via-[#0b3474] to-[#1264c5] px-5 py-16 text-white md:py-20">
         <div className="mx-auto max-w-4xl">
           <p className="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-blue-200">
-            GlobalRecharge
+            Tap Aiwens
           </p>
           <h1 className="text-4xl font-bold tracking-tight md:text-5xl">
             Terms & Conditions
           </h1>
           <p className="mt-5 max-w-2xl leading-7 text-blue-100">
-            Please read these terms carefully before using GlobalRecharge to
+            Please read these terms carefully before using Tap Aiwens to
             purchase airtime or data bundles.
           </p>
           <p className="mt-5 text-sm text-blue-200">
@@ -264,7 +264,7 @@ export default function TermsPage() {
               href="/"
               className="inline-flex rounded-xl bg-blue-700 px-6 py-3 font-semibold text-white transition hover:bg-blue-800"
             >
-              Back to GlobalRecharge
+              Back to Tap Aiwens
             </a>
           </div>
         </div>

@@ -287,7 +287,7 @@ export default function CountriesPage() {
             </div>
 
             <p className="text-sm text-gray-400">
-              © 2026 GlobalRecharge. Global connectivity made simple.
+              © 2026 Tap Aiwens. Global connectivity made simple.
             </p>
           </div>
         </footer>

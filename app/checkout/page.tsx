@@ -186,7 +186,7 @@ function CheckoutContent() {
 
       if (sessionError || !session?.access_token) {
         setSubmissionError(
-          "Please sign in to your GlobalRecharge account before continuing."
+          "Please sign in to your Tap Aiwens account before continuing."
         );
         return;
       }
@@ -242,7 +242,7 @@ function CheckoutContent() {
 
       if (sessionError || !session?.access_token) {
         setRecoveryError(
-          "Please sign in to the same GlobalRecharge account used for this payment."
+          "Please sign in to the same Tap Aiwens account used for this payment."
         );
         return;
       }
@@ -412,7 +412,7 @@ function CheckoutContent() {
               </div>
 
               <div className="mb-5 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
-                <strong>Secure payment:</strong> You will be redirected to Stripe Checkout to pay. GlobalRecharge will submit the recharge only after the server verifies your payment.
+                <strong>Secure payment:</strong> You will be redirected to Stripe Checkout to pay. Tap Aiwens will submit the recharge only after the server verifies your payment.
               </div>
 
               {submissionError && (
@@ -431,7 +431,7 @@ function CheckoutContent() {
                 >
                   <h3 className="font-bold">Payment received — processing your order</h3>
                   <p className="mt-2 text-sm">
-                    Stripe has returned you to GlobalRecharge. Our server must verify
+                    Stripe has returned you to Tap Aiwens. Our server must verify
                     the payment before submitting your recharge. Please check My
                     Transactions for the latest status. Do not submit this order again.
                   </p>
@@ -647,7 +647,7 @@ function CheckoutContent() {
             <a href="/help" className="hover:text-white">Help</a>
           </div>
           <p className="text-sm text-gray-400">
-            © 2026 GlobalRecharge. All rights reserved.
+            © 2026 Tap Aiwens. All rights reserved.
           </p>
         </div>
       </footer>

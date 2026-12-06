@@ -675,19 +675,19 @@ export default function HomePage() {
   </div>
 </section>
 
-{/* WHY GLOBALRECHARGE */}
+{/* WHY Tap Aiwens */}
 <section className="bg-white px-6 py-20">
   <div className="mx-auto max-w-7xl">
     <div className="grid items-center gap-12 lg:grid-cols-2">
       <div>
         <p className="font-semibold uppercase tracking-wider text-blue-600">
-          Why GlobalRecharge?
+          Why Tap Aiwens?
         </p>
         <h3 className="mt-3 text-3xl font-extrabold text-gray-900 md:text-4xl">
           Keeping Families Connected Across Borders
         </h3>
         <p className="mt-5 leading-8 text-gray-500">
-          GlobalRecharge makes it convenient to send mobile airtime to
+          Tap Aiwens makes it convenient to send mobile airtime to
           supported destinations around the world.
         </p>
       </div>
@@ -763,7 +763,7 @@ export default function HomePage() {
         {
           question: "How do I know which mobile operator to select?",
           answer:
-            "GlobalRecharge uses Reloadly to identify the mobile operator from the phone number and selected country.",
+            "Tap Aiwens uses Reloadly to identify the mobile operator from the phone number and selected country.",
         },
         {
           question: "How can I check my recharge history?",
@@ -884,7 +884,7 @@ export default function HomePage() {
 
       <div>
         <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">
-          GlobalRecharge
+          Tap Aiwens
         </h3>
         <p className="text-sm leading-6 text-gray-400">
           Making international mobile connectivity simple, convenient and accessible.
@@ -896,7 +896,7 @@ export default function HomePage() {
     {/* Copyright */}
     <div className="mt-10 border-t border-white/10 pt-6">
       <div className="flex flex-col items-center justify-between gap-3 text-center text-xs text-gray-500 sm:flex-row">
-        <p>© 2026 GlobalRecharge. All rights reserved.</p>
+        <p>© 2026 Tap Aiwens. All rights reserved.</p>
         <p>Global connectivity made simple.</p>
       </div>
     </div>

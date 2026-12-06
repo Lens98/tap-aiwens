@@ -427,7 +427,7 @@ export default function TransactionsPage() {
       </section>
 
       <footer className="border-t border-slate-200 bg-white px-6 py-8 text-center text-sm text-slate-500">
-        © 2026 GlobalRecharge. Connecting the world, one recharge at a time.
+        © 2026 Tap Aiwens. Connecting the world, one recharge at a time.
       </footer>
     </main>
   );

@@ -609,7 +609,7 @@ router.push(
                 {/* BENEFITS */}
                 <div className="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm">
                   <h3 className="mb-5 text-lg font-bold text-gray-900">
-                    Why GlobalRecharge?
+                    Why Tap Aiwens?
                   </h3>
 
                   <div className="space-y-5">
@@ -669,7 +669,7 @@ router.push(
           <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-8 text-sm text-gray-500">
             <span>🌍 Connecting people worldwide</span>
             <span>📱 Mobile top-ups</span>
-            <span>💙 GlobalRecharge</span>
+            <span>💙 Tap Aiwens</span>
           </div>
         </section>
       </main>

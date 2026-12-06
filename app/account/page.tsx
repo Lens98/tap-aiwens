@@ -273,11 +273,11 @@ router.refresh();
 
                 <h2 className="mt-5 text-3xl font-bold tracking-tight">
                   {user
-                    ? "Your GlobalRecharge account"
+                    ? "Your Tap Aiwens account"
                     : mode === "login"
                       ? "Welcome back"
                       : mode === "signup"
-                        ? "Join GlobalRecharge"
+                        ? "Join Tap Aiwens"
                         : "Reset your password"}
                 </h2>
 
@@ -507,7 +507,7 @@ router.refresh();
                     <div className="mt-7 text-center text-sm text-slate-500">
                       {mode === "login" ? (
                         <>
-                          New to GlobalRecharge?{" "}
+                          New to Tap Aiwens?{" "}
                           <button
                             type="button"
                             onClick={() => changeMode("signup")}
@@ -549,7 +549,7 @@ router.refresh();
       </section>
 
       <footer className="border-t border-slate-200 bg-white px-6 py-8 text-center text-sm text-slate-500">
-        © 2026 GlobalRecharge. Connecting the world, one recharge at a time.
+        © 2026 Tap Aiwens. Connecting the world, one recharge at a time.
       </footer>
     </main>
   );
