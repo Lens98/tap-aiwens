@@ -84,9 +84,9 @@ export default function Navbar() {
   aria-label="Tap Aiwens home"
   className="flex min-w-0 shrink-0 items-center"
 >
-  <div className="relative h-10 w-[175px] overflow-hidden rounded-lg bg-white px-1 sm:h-12 sm:w-[215px]">
+ <div className="relative h-14 w-[175px] overflow-hidden rounded-lg px-1 sm:h-12 sm:w-[215px]">
     <Image
-      src="/tap-aiwens-logo.png"
+      src="/tap-aiwens-final.png"
       alt="Tap Aiwens — Recharge and Send Money"
       fill
       priority
