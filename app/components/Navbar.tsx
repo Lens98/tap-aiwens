@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
-
+import Image from "next/image";
 const navigationLinks = [
   { label: "Home", href: "/" },
   { label: "Countries", href: "/countries" },
@@ -77,20 +77,24 @@ export default function Navbar() {
     <nav className="relative z-50 bg-[#071936] text-white">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 md:py-5">
 
-        {/* LOGO */}
-        <Link
-          href="/"
-          onClick={closeMenu}
-          className="flex min-w-0 items-center gap-2 sm:gap-3"
-        >
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-cyan-300 to-blue-600 text-2xl sm:h-11 sm:w-11">
-            🌎
-          </div>
-
-          <span className="whitespace-nowrap text-lg font-bold tracking-tight sm:text-xl">
-            Global<span className="text-blue-400">Recharge</span>
-          </span>
-        </Link>
+        {/* TAP AIWENS LOGO */}
+<Link
+  href="/"
+  onClick={closeMenu}
+  aria-label="Tap Aiwens home"
+  className="flex min-w-0 shrink-0 items-center"
+>
+  <div className="relative h-10 w-[175px] overflow-hidden rounded-lg bg-white px-1 sm:h-12 sm:w-[215px]">
+    <Image
+      src="/tap-aiwens-logo.png"
+      alt="Tap Aiwens — Recharge and Send Money"
+      fill
+      priority
+      sizes="(max-width: 640px) 175px, 215px"
+      className="object-contain"
+    />
+  </div>
+</Link>
 
         {/* DESKTOP NAVIGATION */}
         <div className="hidden items-center gap-5 text-sm font-medium text-gray-200 lg:flex xl:gap-7">
