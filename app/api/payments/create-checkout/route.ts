@@ -1,0 +1,394 @@
+
+import { NextRequest, NextResponse } from "next/server";
+import { stripe } from "../../../../lib/stripe";
+import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
+
+const SANDBOX_URL = "https://topups-sandbox.reloadly.com";
+const AUTH_URL = "https://auth.reloadly.com/oauth/token";
+
+function getBundleDescription(
+  operator: any,
+  amount: number
+): string | null {
+  const amounts: number[] = operator.fixedAmounts || [];
+  const descriptions = operator.fixedAmountsDescriptions;
+
+  if (
+    descriptions &&
+    typeof descriptions === "object" &&
+    !Array.isArray(descriptions)
+  ) {
+    const key = Object.keys(descriptions).find(
+      (value) => Number(value) === amount
+    );
+
+    if (key) {
+      const entry = descriptions[key];
+
+      if (typeof entry === "string") return entry;
+      if (entry && typeof entry === "object") {
+        return entry.description || entry.name || null;
+      }
+    }
+  }
+
+  if (Array.isArray(descriptions)) {
+    const index = amounts.findIndex(
+      (value) => Number(value) === amount
+    );
+
+    if (index >= 0) {
+      const entry = descriptions[index];
+
+      if (typeof entry === "string") return entry;
+      if (entry && typeof entry === "object") {
+        return entry.description || entry.name || entry.label || null;
+      }
+    }
+  }
+
+  return null;
+}
+
+function getBundleDuration(
+  description: string | null
+): string | null {
+  if (!description) return null;
+
+  const match =
+    description.match(
+      /valid(?:ity)?\s*(?:for)?\s*([0-9]+\s*(?:hours?|days?|weeks?|months?))/i
+    ) ||
+    description.match(
+      /([0-9]+\s*(?:days?|weeks?|months?))\b/i
+    );
+
+  return match ? match[1] : null;
+}
+
+export async function POST(request: NextRequest) {
+  let createdSessionId: string | null = null;
+
+  try {
+    if (
+  process.env.STRIPE_MODE !== "sandbox" ||
+  process.env.RELOADLY_MODE !== "sandbox"
+) {
+  return NextResponse.json(
+    { error: "Only Stripe and Reloadly Sandbox are currently enabled." },
+    { status: 403 }
+  );
+}
+
+    // Verify the customer.
+    const authorization = request.headers.get("authorization");
+
+    if (!authorization?.startsWith("Bearer ")) {
+      return NextResponse.json(
+        { error: "Authentication required." },
+        { status: 401 }
+      );
+    }
+
+    const accessToken = authorization.substring(7);
+
+    const {
+      data: { user },
+      error: userError,
+    } = await supabaseAdmin.auth.getUser(accessToken);
+
+    if (userError || !user) {
+      return NextResponse.json(
+        { error: "Invalid customer session." },
+        { status: 401 }
+      );
+    }
+
+    // Validate the basic order information.
+    const body = await request.json();
+
+    const {
+      type,
+      countryCode,
+      phone,
+      amount,
+      operatorId,
+    } = body;
+
+    const numericAmount = Number(amount);
+    const numericOperatorId = Number(operatorId);
+
+    if (
+      (type !== "airtime" && type !== "bundle") ||
+      typeof countryCode !== "string" ||
+      !/^[A-Z]{2}$/.test(countryCode) ||
+      typeof phone !== "string" ||
+      !/^\+?[0-9]{7,15}$/.test(phone) ||
+      !Number.isFinite(numericAmount) ||
+      numericAmount <= 0 ||
+      numericAmount > 500 ||
+      !Number.isInteger(numericOperatorId) ||
+      numericOperatorId <= 0
+    ) {
+      return NextResponse.json(
+        { error: "Invalid payment information." },
+        { status: 400 }
+      );
+    }
+
+    // Authenticate with Reloadly.
+    const clientId = process.env.RELOADLY_CLIENT_ID;
+    const clientSecret = process.env.RELOADLY_CLIENT_SECRET;
+
+    if (!clientId || !clientSecret) {
+      throw new Error("Reloadly credentials are missing.");
+    }
+
+    const authResponse = await fetch(AUTH_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        client_id: clientId,
+        client_secret: clientSecret,
+        grant_type: "client_credentials",
+        audience: SANDBOX_URL,
+      }),
+      cache: "no-store",
+    });
+
+    const authData = await authResponse.json();
+
+    if (!authResponse.ok || !authData.access_token) {
+      throw new Error("Reloadly authentication failed.");
+    }
+
+    const reloadlyToken = authData.access_token;
+
+    // Retrieve authoritative operator information.
+    const operatorResponse = await fetch(
+      `${SANDBOX_URL}/operators/${numericOperatorId}`,
+      {
+        headers: {
+          Authorization: `Bearer ${reloadlyToken}`,
+          Accept: "application/com.reloadly.topups-v1+json",
+        },
+        cache: "no-store",
+      }
+    );
+
+    const operatorData = await operatorResponse.json();
+
+    if (!operatorResponse.ok) {
+      return NextResponse.json(
+        { error: "Unable to verify the selected operator." },
+        { status: 400 }
+      );
+    }
+
+    if (operatorData.country?.isoName !== countryCode) {
+      return NextResponse.json(
+        { error: "The operator does not belong to this country." },
+        { status: 400 }
+      );
+    }
+
+    // This checkout currently charges in USD.
+    if (operatorData.senderCurrencyCode !== "USD") {
+      return NextResponse.json(
+        { error: "This operator cannot currently be charged in USD." },
+        { status: 400 }
+      );
+    }
+
+    let bundleDescription: string | null = null;
+    let bundleDuration: string | null = null;
+
+    // Validate the requested service and price.
+    if (type === "bundle") {
+      if (operatorData.bundle !== true) {
+        return NextResponse.json(
+          { error: "This operator does not support data bundles." },
+          { status: 400 }
+        );
+      }
+
+      const fixedAmounts: number[] =
+        operatorData.fixedAmounts || [];
+
+      const validPackage = fixedAmounts.some(
+        (value) => Number(value) === numericAmount
+      );
+
+      if (!validPackage) {
+        return NextResponse.json(
+          { error: "The selected data package is unavailable." },
+          { status: 400 }
+        );
+      }
+
+      bundleDescription = getBundleDescription(
+        operatorData,
+        numericAmount
+      );
+
+      bundleDuration = getBundleDuration(bundleDescription);
+    } else {
+      const denominationType = operatorData.denominationType;
+
+      if (denominationType === "RANGE") {
+        const minimum = Number(operatorData.minAmount);
+        const maximum = Number(operatorData.maxAmount);
+
+        if (
+          !Number.isFinite(minimum) ||
+          !Number.isFinite(maximum) ||
+          numericAmount < minimum ||
+          numericAmount > maximum
+        ) {
+          return NextResponse.json(
+            { error: "The recharge amount is outside the allowed range." },
+            { status: 400 }
+          );
+        }
+      } else if (denominationType === "FIXED") {
+        const fixedAmounts: number[] =
+          operatorData.fixedAmounts || [];
+
+        if (
+          !fixedAmounts.some(
+            (value) => Number(value) === numericAmount
+          )
+        ) {
+          return NextResponse.json(
+            { error: "This recharge amount is unavailable." },
+            { status: 400 }
+          );
+        }
+      } else {
+        return NextResponse.json(
+          { error: "Unable to verify this operator's recharge amounts." },
+          { status: 400 }
+        );
+      }
+    }
+
+    const verifiedOperatorName =
+      operatorData.name || "Mobile operator";
+
+    const normalizedPhone = phone.replace(/\D/g, "");
+
+    // Generate the order ID before creating the Stripe session.
+    const orderId = crypto.randomUUID();
+
+    // Create Stripe Checkout using verified information.
+    const session = await stripe.checkout.sessions.create({
+      mode: "payment",
+
+      client_reference_id: orderId,
+
+      line_items: [
+        {
+          price_data: {
+            currency: "usd",
+            product_data: {
+              name:
+                type === "bundle"
+                  ? `${verifiedOperatorName} Data Bundle`
+                  : `${verifiedOperatorName} Airtime Recharge`,
+              description:
+                type === "bundle"
+                  ? bundleDescription || "Mobile data bundle"
+                  : `Recharge for ${normalizedPhone}`,
+            },
+            unit_amount: Math.round(numericAmount * 100),
+          },
+          quantity: 1,
+        },
+      ],
+
+      metadata: {
+        orderId,
+        userId: user.id,
+        type,
+        countryCode,
+        phone: normalizedPhone,
+        amount: numericAmount.toFixed(2),
+        operatorId: numericOperatorId.toString(),
+        operatorName: verifiedOperatorName,
+        bundleDescription: bundleDescription || "",
+        bundleDuration: bundleDuration || "",
+      },
+
+      success_url:
+        `${request.nextUrl.origin}/checkout?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+
+      cancel_url:
+        `${request.nextUrl.origin}/checkout?payment=cancelled`,
+    });
+
+    createdSessionId = session.id;
+
+    if (!session.url) {
+      throw new Error("Stripe did not return a checkout URL.");
+    }
+
+    // Save the pending order in Supabase.
+    const { error: databaseError } = await supabaseAdmin
+      .from("payment_orders")
+      .insert({
+        id: orderId,
+        user_id: user.id,
+        stripe_checkout_session_id: session.id,
+        payment_intent_id:
+          typeof session.payment_intent === "string"
+            ? session.payment_intent
+            : null,
+        status: "pending",
+        transaction_type: type,
+        country_code: countryCode,
+        recipient_phone: normalizedPhone,
+        operator_id: numericOperatorId,
+        operator_name: verifiedOperatorName,
+        amount: numericAmount,
+        currency: "usd",
+        bundle_description: bundleDescription,
+        bundle_duration: bundleDuration,
+      });
+
+    if (databaseError) {
+      console.error("Payment order save failed:", databaseError);
+
+      // Prevent payment if the pending order could not be saved.
+      await stripe.checkout.sessions.expire(session.id);
+
+      return NextResponse.json(
+        { error: "Could not save the order. Please try again." },
+        { status: 500 }
+      );
+    }
+
+    return NextResponse.json({
+      success: true,
+      checkoutUrl: session.url,
+      sessionId: session.id,
+      orderId,
+    });
+  } catch (error) {
+    console.error("Stripe checkout creation error:", error);
+
+    if (createdSessionId) {
+      try {
+        await stripe.checkout.sessions.expire(createdSessionId);
+      } catch (expireError) {
+        console.error("Could not expire Stripe session:", expireError);
+      }
+    }
+
+    return NextResponse.json(
+      { error: "Unable to create payment session." },
+      { status: 500 }
+    );
+  }
+}
