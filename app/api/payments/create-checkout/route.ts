@@ -4,6 +4,7 @@ import { stripe } from "../../../../lib/stripe";
 import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
 
 const SANDBOX_URL = "https://topups-sandbox.reloadly.com";
+const PRODUCTION_URL = "https://topups.reloadly.com";
 const AUTH_URL = "https://auth.reloadly.com/oauth/token";
 
 function getBundleDescription(
@@ -70,14 +71,45 @@ export async function POST(request: NextRequest) {
   let createdSessionId: string | null = null;
 
   try {
-    if (
-  process.env.STRIPE_MODE !== "sandbox" ||
-  process.env.RELOADLY_MODE !== "sandbox"
+    const stripeMode = process.env.STRIPE_MODE || "sandbox";
+const reloadlyMode = process.env.RELOADLY_MODE || "sandbox";
+
+if (
+  (stripeMode !== "sandbox" && stripeMode !== "live") ||
+  (reloadlyMode !== "sandbox" && reloadlyMode !== "production")
 ) {
   return NextResponse.json(
-    { error: "Only Stripe and Reloadly Sandbox are currently enabled." },
-    { status: 403 }
+    { error: "Invalid payment environment configuration." },
+    { status: 500 }
   );
+}
+
+const environmentsMatch =
+  (stripeMode === "sandbox" && reloadlyMode === "sandbox") ||
+  (stripeMode === "live" && reloadlyMode === "production");
+
+if (!environmentsMatch) {
+  return NextResponse.json(
+    { error: "Stripe and Reloadly environments do not match." },
+    { status: 503 }
+  );
+}
+
+const reloadlyApiUrl =
+  reloadlyMode === "production" ? PRODUCTION_URL : SANDBOX_URL;
+
+const clientId =
+  reloadlyMode === "production"
+    ? process.env.RELOADLY_PRODUCTION_CLIENT_ID
+    : process.env.RELOADLY_CLIENT_ID;
+
+const clientSecret =
+  reloadlyMode === "production"
+    ? process.env.RELOADLY_PRODUCTION_CLIENT_SECRET
+    : process.env.RELOADLY_CLIENT_SECRET;
+
+if (!clientId || !clientSecret) {
+  throw new Error("Reloadly credentials are missing.");
 }
 
     // Verify the customer.
@@ -136,14 +168,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Authenticate with Reloadly.
-    const clientId = process.env.RELOADLY_CLIENT_ID;
-    const clientSecret = process.env.RELOADLY_CLIENT_SECRET;
-
-    if (!clientId || !clientSecret) {
-      throw new Error("Reloadly credentials are missing.");
-    }
-
     const authResponse = await fetch(AUTH_URL, {
       method: "POST",
       headers: {
@@ -153,7 +177,7 @@ export async function POST(request: NextRequest) {
         client_id: clientId,
         client_secret: clientSecret,
         grant_type: "client_credentials",
-        audience: SANDBOX_URL,
+        audience: reloadlyApiUrl,
       }),
       cache: "no-store",
     });
@@ -168,7 +192,7 @@ export async function POST(request: NextRequest) {
 
     // Retrieve authoritative operator information.
     const operatorResponse = await fetch(
-      `${SANDBOX_URL}/operators/${numericOperatorId}`,
+      `${reloadlyApiUrl}/operators/${numericOperatorId}`,
       {
         headers: {
           Authorization: `Bearer ${reloadlyToken}`,
