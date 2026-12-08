@@ -186,7 +186,7 @@ function CheckoutContent() {
 
       if (sessionError || !session?.access_token) {
         setSubmissionError(
-          "Please sign in to your Tap Aiwens account before continuing."
+          "Your Tap Aiwens account is required to continue. Please sign in to your account, then return to checkout."
         );
         return;
       }
@@ -299,54 +299,54 @@ function CheckoutContent() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen bg-[#f5f7fb] text-slate-900">
       <Navbar />
 
-      <section className="bg-gradient-to-br from-[#071936] via-[#102d60] to-blue-700 px-6 py-14 text-white">
-        <div className="mx-auto max-w-7xl">
-          <p className="font-semibold tracking-widest text-blue-300">
+      <section className="bg-[#071936] px-4 py-8 text-white sm:px-6 sm:py-10">
+        <div className="mx-auto max-w-6xl">
+          <p className="text-xs font-bold tracking-[0.2em] text-blue-300">
             SECURE CHECKOUT
           </p>
-          <h1 className="mt-3 text-4xl font-extrabold sm:text-5xl">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
             {isBundle ? "Complete Your Data Bundle" : "Complete Your Recharge"}
           </h1>
-          <p className="mt-4 max-w-2xl text-gray-300">
+          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
             Review your recipient and {isBundle ? "data bundle" : "recharge"} details before continuing.
           </p>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-6 py-12">
-        <div className="grid gap-8 lg:grid-cols-3">
-          <div className="lg:col-span-2">
-            <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-gray-900">
+      <section className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <div className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(280px,0.85fr)] lg:gap-6">
+          <div className="min-w-0">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+              <div className="mb-5">
+                <h2 className="text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
                   {isBundle ? "Data Bundle Details" : "Recharge Details"}
                 </h2>
-                <p className="mt-2 text-sm text-gray-500">
+                <p className="mt-1 text-sm text-slate-500">
                   Confirm the recipient information before continuing.
                 </p>
               </div>
 
-              <div className="mb-6">
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <div className="mb-4">
+                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                   Destination Country
                 </label>
-                <div className="w-full rounded-xl border border-gray-200 bg-gray-50 p-4 text-gray-900">
+                <div className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-900">
                   {flag} {country}
                 </div>
               </div>
 
-              <div className="mb-6">
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <div className="mb-4">
+                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                   Recipient Phone Number
                 </label>
                 <input
                   type="tel"
                   value={phone}
                   readOnly
-                  className="w-full rounded-xl border border-gray-300 bg-gray-50 p-4 text-gray-900 outline-none"
+                  className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm text-slate-900 outline-none"
                 />
                 <p className="mt-2 text-xs text-gray-500">
                   Please double-check the recipient&apos;s phone number.
@@ -354,11 +354,11 @@ function CheckoutContent() {
               </div>
 
               {operatorName && (
-                <div className="mb-6">
-                  <label className="mb-2 block text-sm font-semibold text-gray-700">
+                <div className="mb-4">
+                  <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                     Mobile Operator
                   </label>
-                  <div className="rounded-xl border border-green-200 bg-green-50 p-4">
+                  <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-3">
                     <p className="font-bold text-green-800">{operatorName}</p>
                     {operatorId && (
                       <p className="mt-1 text-xs text-green-700">
@@ -369,17 +369,17 @@ function CheckoutContent() {
                 </div>
               )}
 
-              <div className="mb-6">
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <div className="mb-4">
+                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                   {isBundle ? "Bundle Price" : "Recharge Amount"}
                 </label>
-                <div className="rounded-xl border border-gray-300 bg-gray-50 p-4 font-bold text-gray-900">
+                <div className="rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-3 font-semibold text-slate-900">
                   ${amount} USD
                 </div>
               </div>
 
               {isBundle && (
-                <div className="mb-6 rounded-2xl border border-blue-200 bg-blue-50 p-5">
+                <div className="mb-4 rounded-xl border border-blue-100 bg-blue-50 p-4">
                   <h3 className="font-bold text-blue-900">
                     Selected Data Package
                   </h3>
@@ -394,8 +394,8 @@ function CheckoutContent() {
                 </div>
               )}
 
-              <div className="mb-8">
-                <label className="mb-2 block text-sm font-semibold text-gray-700">
+              <div className="mb-5">
+                <label className="mb-1.5 block text-sm font-semibold text-slate-700">
                   Email Address
                 </label>
                 <input
@@ -403,7 +403,7 @@ function CheckoutContent() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-gray-300 p-4 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                  className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                 />
                 <p className="mt-2 text-xs text-gray-500">
                   Your email can be used for transaction updates once
@@ -411,16 +411,17 @@ function CheckoutContent() {
                 </p>
               </div>
 
-              <div className="mb-5 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
+              <div className="mb-4 rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm leading-6 text-blue-900">
                 <strong>Secure payment:</strong> You will be redirected to Stripe Checkout to pay. Tap Aiwens will submit the recharge only after the server verifies your payment.
               </div>
 
               {submissionError && (
                 <div
                   role="alert"
-                  className="mb-5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+                  className="mb-5 flex gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm leading-6 text-rose-900"
                 >
-                  {submissionError}
+                  <span aria-hidden="true" className="mt-0.5 text-lg">ⓘ</span>
+                  <span>{submissionError}</span>
                 </div>
               )}
 
@@ -489,7 +490,7 @@ function CheckoutContent() {
   countriesLoading ||
   !countryCodes[country]
 }
-                className="w-full rounded-2xl bg-gradient-to-r from-blue-600 to-purple-600 p-4 font-bold text-white shadow-lg transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-xl bg-[#0b2855] px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {countriesLoading
   ? "Loading supported countries..."
@@ -509,16 +510,16 @@ function CheckoutContent() {
             </div>
           </div>
 
-          <div className="h-fit rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
-            <h2 className="text-xl font-bold text-gray-900">Order Summary</h2>
+          <div className="h-fit min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5 lg:sticky lg:top-24">
+            <h2 className="text-base font-bold text-slate-900">Order Summary</h2>
 
-            <div className="mt-6 rounded-2xl bg-gradient-to-br from-[#071936] to-blue-700 p-6 text-white">
+            <div className="mt-4 rounded-xl bg-[#071936] p-4 text-white">
               <p className="text-sm font-medium text-blue-200">
                 {isBundle ? "LOCAL CURRENCY EQUIVALENT" : "ESTIMATED RECIPIENT RECEIVES"}
               </p>
               {formattedReceive !== null && currencyCode ? (
                 <>
-                  <div className="mt-3 break-words text-4xl font-extrabold">
+                  <div className="mt-2 break-words text-2xl font-bold">
                     {currencySymbol || currencyCode} {formattedReceive}
                   </div>
                   <div className="mt-3 text-sm text-blue-200">
@@ -536,7 +537,7 @@ function CheckoutContent() {
               )}
             </div>
 
-            <div className="mt-6 space-y-5">
+            <div className="mt-5 space-y-4">
               <div className="flex items-start justify-between gap-4">
                 <span className="text-sm text-gray-500">Destination</span>
                 <span className="text-right font-semibold text-gray-900">
@@ -604,7 +605,7 @@ function CheckoutContent() {
               </div>
             </div>
 
-            <div className="mt-6 rounded-2xl bg-blue-50 p-4">
+            <div className="mt-5 rounded-xl bg-blue-50 p-4">
               <div className="font-semibold text-blue-900">
                 {isBundle
                   ? "ℹ️ About your bundle"
@@ -635,8 +636,8 @@ function CheckoutContent() {
         </div>
       </section>
 
-      <footer className="bg-[#071936] px-6 py-8 text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+      <footer className="bg-[#071936] px-4 py-6 text-white sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
           <p className="text-lg font-bold">
             Global<span className="text-blue-400">Recharge</span>
           </p>

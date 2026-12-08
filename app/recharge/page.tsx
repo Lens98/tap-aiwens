@@ -291,29 +291,29 @@ router.push(
 
       <main className="min-h-screen bg-[#f4f7fc]">
         {/* HERO */}
-        <section className="relative overflow-hidden bg-gradient-to-br from-[#071936] via-[#0b2450] to-[#1744a5] px-4 py-12 text-white sm:px-6 sm:py-16 md:py-20">
+        <section className="relative overflow-hidden bg-gradient-to-br from-[#071936] via-[#0b2450] to-[#1744a5] px-4 py-8 text-white sm:px-6 sm:py-10 lg:py-12">
           <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-400/20 blur-3xl" />
           <div className="absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-purple-500/20 blur-3xl" />
 
           <div className="relative mx-auto max-w-7xl">
             <div className="max-w-3xl">
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-white/10 px-4 py-2 text-sm text-blue-100">
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-white/10 px-3 py-1.5 text-xs text-blue-100 sm:text-sm">
                 🌍 Global connectivity made simple
               </div>
 
-              <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl md:text-6xl">
+              <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">
                 Send Airtime
                 <span className="block text-blue-300">
                   Anywhere in the World.
                 </span>
               </h1>
 
-              <p className="mt-5 max-w-2xl text-lg leading-8 text-blue-100/80">
+              <p className="mt-3 max-w-2xl text-sm leading-6 text-blue-100/80 sm:text-base sm:leading-7">
                 Recharge your loved ones in seconds. Easy, convenient and
                 designed to connect families across borders.
               </p>
 
-              <div className="mt-8 flex flex-wrap gap-6 text-sm text-blue-100">
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-xs text-blue-100 sm:text-sm">
                 <span>✓ Easy recharge</span>
                 <span>✓ Multiple destinations</span>
                 <span>✓ Simple checkout</span>
@@ -323,21 +323,21 @@ router.push(
         </section>
 
         {/* FORM AREA */}
-        <section className="relative px-4 pb-12 pt-8 sm:px-6 sm:pb-20 sm:pt-10 md:pt-14">
+        <section className="relative px-3 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-7 lg:pt-9">
           <div className="mx-auto max-w-7xl">
-            <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
+            <div className="grid min-w-0 grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.85fr)] lg:gap-7">
               {/* RECHARGE FORM */}
-              <div className="rounded-3xl border border-gray-100 bg-white p-6 shadow-xl shadow-blue-900/5 md:p-10">
-                <div className="mb-8">
-                  <div className="mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-3xl">
+              <div className="min-w-0 rounded-2xl border border-gray-100 bg-white p-4 shadow-lg shadow-blue-900/5 sm:p-6 lg:p-7">
+                <div className="mb-6">
+                  <div className="mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-blue-100 text-2xl">
                     📱
                   </div>
 
-                  <h2 className="text-2xl font-bold text-gray-900">
+                  <h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
                     Mobile Recharge
                   </h2>
 
-                  <p className="mt-2 text-gray-500">
+                  <p className="mt-1.5 text-sm text-gray-500">
                     Enter the recipient's details below.
                   </p>
                 </div>
@@ -357,7 +357,7 @@ router.push(
       setOperator(null);
       setAmount("10");
     }}
-    className="w-full rounded-xl border border-gray-200 bg-gray-50 p-4 text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:opacity-60"
+    className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-sm text-gray-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:opacity-60 sm:px-4 sm:py-3.5"
   >
     {countriesLoading ? (
       <option value="">Loading countries...</option>
@@ -399,7 +399,7 @@ router.push(
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="Enter phone number"
-                    className="w-full rounded-xl border border-gray-200 bg-gray-50 p-4 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                    className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 px-3.5 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 sm:px-4 sm:py-3.5"
                   />
 
                   <p className="mt-2 text-xs text-gray-400">
@@ -409,19 +409,19 @@ router.push(
 
                   {/* OPERATOR DETECTION */}
                   {detectionStatus === "loading" && (
-                    <div className="mt-4 flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 p-4 text-sm text-blue-700">
+                    <div className="mt-3 flex items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 p-3 text-sm text-blue-700 sm:p-4">
                       <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-200 border-t-blue-600" />
                       Identifying mobile operator...
                     </div>
                   )}
 
                   {detectionStatus === "success" && operator && (
-                    <div className="mt-4 flex items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-4">
+                    <div className="mt-3 flex min-w-0 items-center gap-3 rounded-xl border border-green-200 bg-green-50 p-3 sm:p-4">
                       {operator.logoUrls?.[0] && (
                         <img
                           src={operator.logoUrls[0]}
                           alt={`${operator.name} logo`}
-                          className="h-12 w-12 rounded-lg bg-white object-contain p-1"
+                          className="h-10 w-10 shrink-0 rounded-lg bg-white object-contain p-1"
                         />
                       )}
 
@@ -444,14 +444,14 @@ router.push(
                   )}
 
                   {detectionStatus === "error" && (
-                    <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+                    <div className="mt-3 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700 sm:p-4">
                       {detectionMessage}
                     </div>
                   )}
                 </div>
 
                 {/* DYNAMIC RECHARGE AMOUNT */}
-                <div className="mb-8">
+                <div className="mb-6">
                   <label className="mb-3 block text-sm font-semibold text-gray-700">
                     Select Recharge Amount
                   </label>
@@ -471,13 +471,13 @@ router.push(
                       </p>
 
                       {availableAmounts.length > 0 && (
-                        <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
                           {availableAmounts.map((value) => (
                             <button
                               key={value}
                               type="button"
                               onClick={() => setAmount(String(value))}
-                              className={`rounded-2xl border-2 p-4 text-lg font-bold transition ${
+                              className={`min-h-12 rounded-xl border-2 px-3 py-3 text-base font-bold transition ${
                                 amount === String(value)
                                   ? "border-blue-600 bg-blue-600 text-white shadow-lg"
                                   : "border-gray-200 bg-white text-gray-700 hover:border-blue-300"
@@ -507,7 +507,7 @@ router.push(
                               step="any"
                               value={amount}
                               onChange={(e) => setAmount(e.target.value)}
-                              className="w-full rounded-xl border border-gray-200 bg-gray-50 p-4 pl-9 text-gray-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                              className="w-full min-w-0 rounded-xl border border-gray-200 bg-gray-50 py-3 pl-9 pr-3 text-sm text-gray-900 outline-none focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 sm:px-4 sm:pl-9"
                             />
                           </div>
 
@@ -536,7 +536,7 @@ router.push(
                     !operator ||
                     !amountIsValid
                   }
-                  className="w-full rounded-2xl bg-gradient-to-r from-blue-600 to-indigo-600 py-4 text-lg font-bold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50"
+                  className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3.5 text-base font-bold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 sm:py-4"
                 >
                   Continue to Checkout →
                 </button>
@@ -548,8 +548,8 @@ router.push(
               </div>
 
               {/* SUMMARY */}
-              <div className="space-y-6">
-                <div className="overflow-hidden rounded-3xl bg-gradient-to-br from-[#071936] to-[#1744a5] p-8 text-white shadow-xl">
+              <div className="min-w-0 space-y-4 lg:sticky lg:top-24">
+                <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#071936] to-[#1744a5] p-5 text-white shadow-lg sm:p-6">
                   <p className="text-sm font-medium text-blue-200">
                     YOUR RECHARGE
                   </p>
@@ -558,7 +558,7 @@ router.push(
                     Recharge Summary
                   </h2>
 
-                  <div className="mt-8 rounded-2xl border border-white/10 bg-white/10 p-5">
+                  <div className="mt-5 rounded-xl border border-white/10 bg-white/10 p-4">
                     <div className="flex items-center gap-4">
                       <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-3xl">
                         {selectedFlag}
@@ -570,7 +570,7 @@ router.push(
                       </div>
                     </div>
 
-                    <div className="mt-6 border-t border-white/10 pt-5">
+                    <div className="mt-4 border-t border-white/10 pt-4">
                       <p className="text-sm text-blue-200">
                         Recipient phone
                       </p>
@@ -589,13 +589,13 @@ router.push(
                     )}
                   </div>
 
-                  <div className="mt-6">
+                  <div className="mt-5">
                     <p className="text-sm text-blue-200">
                       Selected amount
                     </p>
 
                     <div className="mt-2 flex items-center justify-between">
-                      <span className="text-4xl font-extrabold">
+                      <span className="text-3xl font-extrabold sm:text-4xl">
                         ${(Number(amount) || 0).toFixed(2)}
                       </span>
 
@@ -607,14 +607,14 @@ router.push(
                 </div>
 
                 {/* BENEFITS */}
-                <div className="rounded-3xl border border-gray-100 bg-white p-7 shadow-sm">
-                  <h3 className="mb-5 text-lg font-bold text-gray-900">
+                <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
+                  <h3 className="mb-4 text-base font-bold text-gray-900 sm:text-lg">
                     Why Tap Aiwens?
                   </h3>
 
-                  <div className="space-y-5">
+                  <div className="space-y-4">
                     <div className="flex gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-xl">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-lg">
                         ⚡
                       </div>
 
@@ -629,7 +629,7 @@ router.push(
                     </div>
 
                     <div className="flex gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-xl">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-lg">
                         🌍
                       </div>
 
@@ -644,7 +644,7 @@ router.push(
                     </div>
 
                     <div className="flex gap-4">
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-xl">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-purple-50 text-lg">
                         🛡️
                       </div>
 
@@ -665,8 +665,8 @@ router.push(
         </section>
 
         {/* FOOTER TRUST */}
-        <section className="border-t border-gray-200 bg-white px-6 py-8">
-          <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-8 text-sm text-gray-500">
+        <section className="border-t border-gray-200 bg-white px-4 py-6 sm:px-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-5 gap-y-2 text-center text-xs text-gray-500 sm:gap-8 sm:text-sm">
             <span>🌍 Connecting people worldwide</span>
             <span>📱 Mobile top-ups</span>
             <span>💙 Tap Aiwens</span>

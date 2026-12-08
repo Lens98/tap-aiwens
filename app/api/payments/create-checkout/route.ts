@@ -1,4 +1,4 @@
-
+import { getGiftCardProduct } from "../../../../lib/reloadly-giftcards";
 import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "../../../../lib/stripe";
 import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
@@ -49,6 +49,220 @@ function getBundleDescription(
   }
 
   return null;
+}
+async function createGiftCardCheckout(
+  request: NextRequest,
+  user: any,
+  body: any,
+  onSessionCreated: (sessionId: string) => void
+)
+{
+  const productId = Number(body.productId);
+  const faceValue = Number(body.faceValue);
+
+  const recipientEmail =
+    typeof body.recipientEmail === "string" &&
+    body.recipientEmail.trim()
+      ? body.recipientEmail.trim().toLowerCase()
+      : user.email;
+
+  if (
+    !Number.isInteger(productId) ||
+    productId <= 0 ||
+    !Number.isFinite(faceValue) ||
+    faceValue <= 0 ||
+    faceValue > 500 ||
+    typeof recipientEmail !== "string" ||
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)
+  ) {
+    return NextResponse.json(
+      { error: "Invalid gift card information." },
+      { status: 400 }
+    );
+  }
+
+  // Retrieve the official product information from Reloadly.
+  const product: any = await getGiftCardProduct(productId);
+
+  if (
+    !product ||
+    product.status !== "ACTIVE" ||
+    product.senderCurrencyCode !== "USD" ||
+    product.recipientCurrencyCode !== "USD"
+  ) {
+    return NextResponse.json(
+      { error: "This gift card is unavailable for USD checkout." },
+      { status: 400 }
+    );
+  }
+
+  // Verify the selected denomination.
+  if (product.denominationType === "FIXED") {
+    const fixedAmounts: number[] =
+      product.fixedRecipientDenominations || [];
+
+    if (
+      !fixedAmounts.some(
+        (value: number) => Number(value) === faceValue
+      )
+    ) {
+      return NextResponse.json(
+        { error: "This gift card denomination is unavailable." },
+        { status: 400 }
+      );
+    }
+  } else if (product.denominationType === "RANGE") {
+    const minimum = Number(product.minRecipientDenomination);
+    const maximum = Number(product.maxRecipientDenomination);
+
+    if (
+      !Number.isFinite(minimum) ||
+      !Number.isFinite(maximum) ||
+      faceValue < minimum ||
+      faceValue > maximum
+    ) {
+      return NextResponse.json(
+        { error: "The selected gift card amount is outside the allowed range." },
+        { status: 400 }
+      );
+    }
+  } else {
+    return NextResponse.json(
+      { error: "Unable to verify this gift card denomination." },
+      { status: 400 }
+    );
+  }
+
+  // Calculate the estimated supplier cost using Reloadly's listed fees.
+  const senderFee = Number(product.senderFee || 0);
+  const senderFeePercentage = Number(
+    product.senderFeePercentage || 0
+  );
+
+  if (
+    !Number.isFinite(senderFee) ||
+    !Number.isFinite(senderFeePercentage) ||
+    senderFee < 0 ||
+    senderFeePercentage < 0
+  ) {
+    throw new Error("Invalid Reloadly gift card fee information.");
+  }
+
+  const supplierCost =
+    faceValue +
+    senderFee +
+    (faceValue * senderFeePercentage) / 100;
+
+  // Initial Tap Aiwens markup: 5%.
+  const customerPrice = Number(
+    (supplierCost * 1.05).toFixed(2)
+  );
+
+  if (!Number.isFinite(customerPrice) || customerPrice <= 0) {
+    throw new Error("Unable to calculate the gift card price.");
+  }
+
+  const orderId = crypto.randomUUID();
+
+  const productName =
+    product.productName || "Digital Gift Card";
+
+  const brandName =
+    product.brand?.brandName || productName;
+
+  const countryCode =
+    product.country?.isoName || null;
+
+  // Create Stripe Checkout.
+  const session = await stripe.checkout.sessions.create({
+    mode: "payment",
+
+    client_reference_id: orderId,
+
+    line_items: [
+      {
+        price_data: {
+          currency: "usd",
+          product_data: {
+            name: productName,
+            description: `$${faceValue.toFixed(2)} gift card`,
+          },
+          unit_amount: Math.round(customerPrice * 100),
+        },
+        quantity: 1,
+      },
+    ],
+
+    metadata: {
+      orderId,
+      userId: user.id,
+      type: "giftcard",
+      giftcardProductId: productId.toString(),
+      giftcardProductName: productName,
+      giftcardBrand: brandName,
+      giftcardRecipientEmail: recipientEmail,
+      giftcardFaceValue: faceValue.toFixed(2),
+      giftcardCurrencyCode: "USD",
+      amount: customerPrice.toFixed(2),
+    },
+
+    success_url:
+      `${request.nextUrl.origin}/checkout?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+
+    cancel_url:
+      `${request.nextUrl.origin}/checkout?payment=cancelled`,
+  });
+onSessionCreated(session.id);
+
+  if (!session.url) {
+    await stripe.checkout.sessions.expire(session.id);
+    throw new Error("Stripe did not return a checkout URL.");
+  }
+
+  // Save the pending order before returning the payment link.
+  const { error: databaseError } = await supabaseAdmin
+    .from("payment_orders")
+    .insert({
+      id: orderId,
+      user_id: user.id,
+      stripe_checkout_session_id: session.id,
+      payment_intent_id:
+        typeof session.payment_intent === "string"
+          ? session.payment_intent
+          : null,
+      status: "pending",
+      transaction_type: "giftcard",
+      country_code: countryCode,
+      recipient_phone: null,
+      operator_id: null,
+      operator_name: null,
+      amount: customerPrice,
+      currency: "usd",
+      giftcard_product_id: productId,
+      giftcard_product_name: productName,
+      giftcard_brand: brandName,
+      giftcard_recipient_email: recipientEmail,
+      giftcard_face_value: faceValue,
+      giftcard_currency_code: "USD",
+    });
+
+  if (databaseError) {
+    console.error("Gift card order save failed:", databaseError);
+
+    await stripe.checkout.sessions.expire(session.id);
+
+    return NextResponse.json(
+      { error: "Could not save the gift card order. Please try again." },
+      { status: 500 }
+    );
+  }
+
+  return NextResponse.json({
+    success: true,
+    checkoutUrl: session.url,
+    sessionId: session.id,
+    orderId,
+  });
 }
 
 function getBundleDuration(
@@ -139,13 +353,24 @@ if (!clientId || !clientSecret) {
     // Validate the basic order information.
     const body = await request.json();
 
-    const {
-      type,
-      countryCode,
-      phone,
-      amount,
-      operatorId,
-    } = body;
+if (body.type === "giftcard") {
+  return await createGiftCardCheckout(
+  request,
+  user,
+  body,
+  (sessionId) => {
+    createdSessionId = sessionId;
+  }
+);
+}
+
+const {
+  type,
+  countryCode,
+  phone,
+  amount,
+  operatorId,
+} = body;
 
     const numericAmount = Number(amount);
     const numericOperatorId = Number(operatorId);

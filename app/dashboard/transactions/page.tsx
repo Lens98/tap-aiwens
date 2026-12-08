@@ -7,14 +7,15 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "../../../lib/supabase";
 import Navbar from "../../components/Navbar";
 
+
 type Transaction = {
   id: string;
   reloadly_transaction_id: number | null;
   custom_identifier: string | null;
-  transaction_type: "airtime" | "bundle";
-  country_code: string;
-  recipient_phone: string;
-  operator_id: number;
+  transaction_type: "airtime" | "bundle" | "giftcard";
+  country_code: string | null;
+  recipient_phone: string | null;
+  operator_id: number | null;
   operator_name: string | null;
   amount: number | string;
   sender_currency_code: string | null;
@@ -22,9 +23,16 @@ type Transaction = {
   delivered_currency_code: string | null;
   bundle_description: string | null;
   bundle_duration: string | null;
+  giftcard_product_id: number | null;
+  giftcard_product_name: string | null;
+  giftcard_brand: string | null;
+  giftcard_recipient_email: string | null;
+  giftcard_face_value: number | string | null;
+  giftcard_currency_code: string | null;
   status: string;
   created_at: string;
 };
+
 
 function formatMoney(value: number | string | null, currency: string | null) {
   if (value === null || value === undefined || currency === null) return "—";
@@ -97,9 +105,11 @@ export default function TransactionsPage() {
 
     const { data, error: queryError } = await supabase
       .from("transactions")
-      .select(
-        "id, reloadly_transaction_id, custom_identifier, transaction_type, country_code, recipient_phone, operator_id, operator_name, amount, sender_currency_code, delivered_amount, delivered_currency_code, bundle_description, bundle_duration, status, created_at"
-      )
+      
+.select(
+  "id, reloadly_transaction_id, custom_identifier, transaction_type, country_code, recipient_phone, operator_id, operator_name, amount, sender_currency_code, delivered_amount, delivered_currency_code, bundle_description, bundle_duration, giftcard_product_id, giftcard_product_name, giftcard_brand, giftcard_recipient_email, giftcard_face_value, giftcard_currency_code, status, created_at"
+)
+
       .order("created_at", { ascending: false });
 
     if (queryError) {
@@ -315,9 +325,13 @@ export default function TransactionsPage() {
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase text-blue-700">
-                        {transaction.transaction_type === "bundle"
-                          ? "Data bundle"
-                          : "Airtime"}
+                        
+{transaction.transaction_type === "giftcard"
+  ? "Gift Card"
+  : transaction.transaction_type === "bundle"
+    ? "Data Bundle"
+    : "Airtime"}
+
                       </span>
                       <span
                         className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusStyle(
@@ -329,20 +343,39 @@ export default function TransactionsPage() {
                     </div>
 
                     <h3 className="mt-4 text-lg font-bold text-slate-900">
-                      {transaction.operator_name || "Mobile recharge"}
+                      {transaction.transaction_type === "giftcard"
+  ? transaction.giftcard_product_name || "Gift Card"
+  : transaction.operator_name || "Mobile recharge"}
                     </h3>
                     <p className="mt-1 text-sm text-slate-500">
-                      {transaction.country_code} · {transaction.recipient_phone}
+                      {transaction.transaction_type === "giftcard"
+  ? `Recipient: ${transaction.giftcard_recipient_email || "Not available"}`
+  : `${transaction.country_code || "—"} · ${transaction.recipient_phone || "—"}`}
                     </p>
 
-                    {transaction.bundle_description && (
+                    {transaction.transaction_type === "giftcard" ? (
+  <p className="mt-3 text-sm text-slate-600">
+    {transaction.giftcard_brand || "Gift Card"} · Face value:{" "}
+    {formatMoney(
+      transaction.giftcard_face_value ?? null,
+      transaction.giftcard_currency_code
+    )}
+  </p>
+) : transaction.bundle_description ? (
+  <p className="mt-3 text-sm text-slate-600">
+    {transaction.bundle_description}
+    {transaction.bundle_duration
+      ? ` · ${transaction.bundle_duration}`
+      : ""}
+  </p>
+) : null}
                       <p className="mt-3 text-sm text-slate-600">
                         {transaction.bundle_description}
                         {transaction.bundle_duration
                           ? ` · ${transaction.bundle_duration}`
                           : ""}
                       </p>
-                    )}
+                    
                   </div>
 
                   <div className="sm:text-right">
@@ -410,14 +443,17 @@ export default function TransactionsPage() {
                       handleRefreshTransactionStatus(transaction.reloadly_transaction_id)
                     }
                     disabled={
-                      !transaction.reloadly_transaction_id ||
-                      refreshingTransactionId === transaction.reloadly_transaction_id
-                    }
+  transaction.transaction_type === "giftcard" ||
+  !transaction.reloadly_transaction_id ||
+  refreshingTransactionId === transaction.reloadly_transaction_id
+}
                     className="shrink-0 rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
                   >
-                    {refreshingTransactionId === transaction.reloadly_transaction_id
-                      ? "Checking..."
-                      : "↻ Refresh status"}
+                    {transaction.transaction_type === "giftcard"
+  ? "Email delivery by Reloadly"
+  : refreshingTransactionId === transaction.reloadly_transaction_id
+    ? "Checking..."
+    : "↻ Refresh status"}
                   </button>
                 </div>
               </article>
