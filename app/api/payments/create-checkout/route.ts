@@ -71,7 +71,7 @@ async function createGiftCardCheckout(
     productId <= 0 ||
     !Number.isFinite(faceValue) ||
     faceValue <= 0 ||
-    faceValue > 500 ||
+    faceValue > 100 ||
     typeof recipientEmail !== "string" ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipientEmail)
   ) {
@@ -170,8 +170,16 @@ async function createGiftCardCheckout(
   const brandName =
     product.brand?.brandName || productName;
 
-  const countryCode =
-    product.country?.isoName || null;
+const countryCode = String(
+  product.country?.isoName || ""
+).trim().toUpperCase();
+
+if (!/^[A-Z]{2}$/.test(countryCode)) {
+  return NextResponse.json(
+    { error: "This gift card has an invalid country configuration." },
+    { status: 400 }
+  );
+}
 
   // Create Stripe Checkout.
   const session = await stripe.checkout.sessions.create({

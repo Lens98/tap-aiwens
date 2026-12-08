@@ -32,33 +32,45 @@ export async function POST(request: NextRequest) {
     const body = await request.json();
     const sessionId = body.sessionId;
 
-    if (
-      typeof sessionId !== "string" ||
-      !sessionId.startsWith("cs_test_")
-    ) {
-      return NextResponse.json(
-        { error: "Invalid Sandbox Checkout Session ID." },
-        { status: 400 }
-      );
-    }
+const stripeMode = process.env.STRIPE_MODE || "sandbox";
+const reloadlyMode = process.env.RELOADLY_MODE || "sandbox";
 
-    if (process.env.RELOADLY_MODE !== "sandbox") {
-      return NextResponse.json(
-        { error: "Recovery is restricted to Sandbox mode." },
-        { status: 403 }
-      );
-    }
+const modesMatch =
+  (stripeMode === "sandbox" && reloadlyMode === "sandbox") ||
+  (stripeMode === "live" && reloadlyMode === "production");
+
+if (!modesMatch) {
+  return NextResponse.json(
+    { error: "Stripe and Reloadly environments do not match." },
+    { status: 503 }
+  );
+}
+
+const expectedPrefix =
+  stripeMode === "live" ? "cs_live_" : "cs_test_";
+
+if (
+  typeof sessionId !== "string" ||
+  !sessionId.startsWith(expectedPrefix)
+) {
+  return NextResponse.json(
+    { error: "Checkout Session does not match the configured environment." },
+    { status: 400 }
+  );
+}
+
 
     // Retrieve the real payment directly from Stripe.
     const session = await stripe.checkout.sessions.retrieve(sessionId);
-
-    if (
-      session.livemode ||
-      session.status !== "complete" ||
-      session.payment_status !== "paid"
-    ) {
+     if (
+  session.livemode !== (stripeMode === "live") ||
+  session.status !== "complete" ||
+  session.payment_status !== "paid"
+)
+   
+    {
       return NextResponse.json(
-        { error: "Stripe has not confirmed this Sandbox payment." },
+        { error: "Stripe has not confirmed this payment." },
         { status: 400 }
       );
     }
@@ -83,6 +95,8 @@ export async function POST(request: NextRequest) {
     const metadata = session.metadata;
 
     const paymentIsValid =
+      (order.transaction_type === "airtime" ||
+  order.transaction_type === "bundle") &&
       session.currency === "usd" &&
       session.amount_total === expectedAmount &&
       session.client_reference_id === order.id &&
@@ -259,7 +273,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         status: "completed",
-        message: "Payment verified and Sandbox recharge submitted successfully.",
+        message: "Payment verified and recharge submitted successfully.",
         reloadlyTransactionId: transaction.transactionId,
         customIdentifier: result.customIdentifier,
         operatorName: result.operatorName,
