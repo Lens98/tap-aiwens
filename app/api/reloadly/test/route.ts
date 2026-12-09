@@ -2,21 +2,36 @@
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const clientId = process.env.RELOADLY_CLIENT_ID;
-  const clientSecret = process.env.RELOADLY_CLIENT_SECRET;
-  const mode = process.env.RELOADLY_MODE;
+  const mode = process.env.RELOADLY_MODE || "sandbox";
 
-  if (!clientId || !clientSecret) {
+  if (mode !== "sandbox" && mode !== "production") {
     return NextResponse.json(
-      { success: false, message: "Reloadly credentials are missing." },
-      { status: 500 }
+      { success: false, message: "Invalid Reloadly mode." },
+      { status: 400 }
     );
   }
 
-  if (mode !== "sandbox") {
+  const isProduction = mode === "production";
+
+  const clientId = isProduction
+    ? process.env.RELOADLY_PRODUCTION_CLIENT_ID
+    : process.env.RELOADLY_CLIENT_ID;
+
+  const clientSecret = isProduction
+    ? process.env.RELOADLY_PRODUCTION_CLIENT_SECRET
+    : process.env.RELOADLY_CLIENT_SECRET;
+
+  const apiUrl = isProduction
+    ? "https://topups.reloadly.com"
+    : "https://topups-sandbox.reloadly.com";
+
+  if (!clientId || !clientSecret) {
     return NextResponse.json(
-      { success: false, message: "Only Sandbox mode is allowed for this test." },
-      { status: 400 }
+      {
+        success: false,
+        message: `Reloadly ${mode} credentials are missing.`,
+      },
+      { status: 500 }
     );
   }
 
@@ -32,41 +47,46 @@ export async function GET() {
           client_id: clientId,
           client_secret: clientSecret,
           grant_type: "client_credentials",
-          audience: "https://topups-sandbox.reloadly.com",
+          audience: apiUrl,
         }),
         cache: "no-store",
       }
     );
 
     if (!response.ok) {
-  const errorDetails = await response.text();
+      const details = await response.text();
 
-  console.error("Reloadly authentication error:", {
-    status: response.status,
-    details: errorDetails,
-  });
+      console.error("Reloadly authentication error:", {
+        status: response.status,
+        details,
+      });
 
-  return NextResponse.json(
-    {
-      success: false,
-      message: "Reloadly authentication failed.",
-      status: response.status,
-    },
-    { status: 502 }
-  );
-}
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Reloadly authentication failed.",
+          status: response.status,
+        },
+        { status: 502 }
+      );
+    }
+
     const data = await response.json();
 
     if (!data.access_token) {
       return NextResponse.json(
-        { success: false, message: "Reloadly did not return an access token." },
+        {
+          success: false,
+          message: "Reloadly did not return an access token.",
+        },
         { status: 502 }
       );
     }
 
     return NextResponse.json({
       success: true,
-      message: "Successfully connected to Reloadly Sandbox!",
+      message: `Successfully connected to Reloadly ${mode}!`,
+      mode,
       tokenReceived: true,
       expiresIn: data.expires_in,
     });
@@ -76,7 +96,7 @@ export async function GET() {
     return NextResponse.json(
       {
         success: false,
-        message: "Could not connect to Reloadly. Please try again.",
+        message: "Could not connect to Reloadly.",
       },
       { status: 500 }
     );
