@@ -2,38 +2,39 @@
 import { NextResponse } from "next/server";
 
 export async function POST(request: Request) {
-  const clientId = process.env.RELOADLY_CLIENT_ID;
-  const clientSecret = process.env.RELOADLY_CLIENT_SECRET;
-  const mode = process.env.RELOADLY_MODE;
+  const mode = process.env.RELOADLY_MODE || "sandbox";
+  const isProduction = mode === "production";
+
+  const clientId = isProduction
+    ? process.env.RELOADLY_PRODUCTION_CLIENT_ID
+    : process.env.RELOADLY_CLIENT_ID;
+
+  const clientSecret = isProduction
+    ? process.env.RELOADLY_PRODUCTION_CLIENT_SECRET
+    : process.env.RELOADLY_CLIENT_SECRET;
 
   if (!clientId || !clientSecret) {
     return NextResponse.json(
-      { success: false, message: "Reloadly credentials are missing." },
+      { success: false, message: `Reloadly ${mode} credentials are missing.` },
       { status: 500 }
     );
   }
 
-  if (mode !== "sandbox") {
+  if (mode !== "production" && mode !== "sandbox") {
     return NextResponse.json(
-      { success: false, message: "Only Sandbox mode is enabled." },
+      { success: false, message: "Invalid RELOADLY_MODE." },
       { status: 400 }
     );
   }
 
   try {
     const body = await request.json();
-
     const phone = String(body.phone || "").replace(/\D/g, "");
-    const countryCode = String(body.countryCode || "")
-      .trim()
-      .toUpperCase();
+    const countryCode = String(body.countryCode || "").trim().toUpperCase();
 
     if (!phone || !countryCode) {
       return NextResponse.json(
-        {
-          success: false,
-          message: "Phone number and country code are required.",
-        },
+        { success: false, message: "Phone number and country code are required." },
         { status: 400 }
       );
     }
@@ -45,27 +46,24 @@ export async function POST(request: Request) {
       );
     }
 
-    // Get a secure Reloadly access token.
-    const authResponse = await fetch(
-      "https://auth.reloadly.com/oauth/token",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          client_id: clientId,
-          client_secret: clientSecret,
-          grant_type: "client_credentials",
-          audience: "https://topups-sandbox.reloadly.com",
-        }),
-        cache: "no-store",
-      }
-    );
+    const baseUrl = isProduction
+      ? "https://topups.reloadly.com"
+      : "https://topups-sandbox.reloadly.com";
+
+    const authResponse = await fetch("https://auth.reloadly.com/oauth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_id: clientId,
+        client_secret: clientSecret,
+        grant_type: "client_credentials",
+        audience: baseUrl,
+      }),
+      cache: "no-store",
+    });
 
     if (!authResponse.ok) {
-      console.error("Reloadly authentication failed:", authResponse.status);
-
+      console.error("Reloadly authentication failed:", await authResponse.text());
       return NextResponse.json(
         { success: false, message: "Reloadly authentication failed." },
         { status: 502 }
@@ -73,25 +71,23 @@ export async function POST(request: Request) {
     }
 
     const authData = await authResponse.json();
-    const accessToken = authData.access_token;
 
-    if (!accessToken) {
+    if (!authData.access_token) {
       return NextResponse.json(
-        { success: false, message: "Reloadly did not provide an access token." },
+        { success: false, message: "Reloadly did not return an access token." },
         { status: 502 }
       );
     }
 
-    // Detect the mobile operator.
     const detectUrl =
-      `https://topups-sandbox.reloadly.com/operators/auto-detect/phone/` +
+      `${baseUrl}/operators/auto-detect/phone/` +
       `${encodeURIComponent(phone)}/countries/${countryCode}`;
 
     const detectResponse = await fetch(detectUrl, {
       method: "GET",
       headers: {
         Accept: "application/com.reloadly.topups-v1+json",
-        Authorization: `Bearer ${accessToken}`,
+        Authorization: `Bearer ${authData.access_token}`,
       },
       cache: "no-store",
     });
@@ -99,15 +95,9 @@ export async function POST(request: Request) {
     const operatorData = await detectResponse.json();
 
     if (!detectResponse.ok) {
-      console.error("Reloadly operator detection failed:", operatorData);
-
+      console.error("Reloadly auto-detect failed:", operatorData);
       return NextResponse.json(
-        {
-          success: false,
-          message:
-            operatorData.message ||
-            "Could not identify the mobile operator.",
-        },
+        { success: false, message: "Could not detect the mobile operator." },
         { status: detectResponse.status }
       );
     }
@@ -117,10 +107,10 @@ export async function POST(request: Request) {
       operator: operatorData,
     });
   } catch (error) {
-    console.error("Operator detection error:", error);
+    console.error("Reloadly auto-detect error:", error);
 
     return NextResponse.json(
-      { success: false, message: "Unable to detect the mobile operator." },
+      { success: false, message: "Unable to connect to Reloadly." },
       { status: 500 }
     );
   }

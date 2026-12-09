@@ -3,16 +3,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
 
 const SANDBOX_URL = "https://topups-sandbox.reloadly.com";
+const PRODUCTION_URL = "https://topups.reloadly.com";
 const AUTH_URL = "https://auth.reloadly.com/oauth/token";
 
 export async function GET(request: NextRequest) {
   try {
-    if (process.env.RELOADLY_MODE !== "sandbox") {
-      return NextResponse.json(
-        { success: false, message: "Sandbox mode required." },
-        { status: 403 }
-      );
-    }
+    const mode = process.env.RELOADLY_MODE || "sandbox";
+const isProduction = mode === "production";
+
+if (mode !== "sandbox" && mode !== "production") {
+  return NextResponse.json(
+    { success: false, message: "Invalid Reloadly mode." },
+    { status: 400 }
+  );
+}
+
+const reloadlyUrl = isProduction ? PRODUCTION_URL : SANDBOX_URL;
         // Verify the signed-in customer.
     const authorization = request.headers.get("authorization");
 
@@ -84,8 +90,13 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const clientId = process.env.RELOADLY_CLIENT_ID;
-    const clientSecret = process.env.RELOADLY_CLIENT_SECRET;
+    const clientId = isProduction
+  ? process.env.RELOADLY_PRODUCTION_CLIENT_ID
+  : process.env.RELOADLY_CLIENT_ID;
+
+const clientSecret = isProduction
+  ? process.env.RELOADLY_PRODUCTION_CLIENT_SECRET
+  : process.env.RELOADLY_CLIENT_SECRET;
 
     if (!clientId || !clientSecret) {
       return NextResponse.json(

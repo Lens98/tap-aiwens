@@ -2,46 +2,53 @@
 import { NextResponse } from "next/server";
 
 export async function GET() {
-  const clientId = process.env.RELOADLY_CLIENT_ID;
-  const clientSecret = process.env.RELOADLY_CLIENT_SECRET;
-  const mode = process.env.RELOADLY_MODE;
+  const mode = process.env.RELOADLY_MODE || "sandbox";
+  const isProduction = mode === "production";
+
+  const clientId = isProduction
+    ? process.env.RELOADLY_PRODUCTION_CLIENT_ID
+    : process.env.RELOADLY_CLIENT_ID;
+
+  const clientSecret = isProduction
+    ? process.env.RELOADLY_PRODUCTION_CLIENT_SECRET
+    : process.env.RELOADLY_CLIENT_SECRET;
 
   if (!clientId || !clientSecret) {
     return NextResponse.json(
-      { success: false, message: "Reloadly credentials are missing." },
+      {
+        success: false,
+        message: `Reloadly ${mode} credentials are missing.`,
+      },
       { status: 500 }
     );
   }
 
-  if (mode !== "sandbox") {
+  if (mode !== "production" && mode !== "sandbox") {
     return NextResponse.json(
-      { success: false, message: "Only Sandbox mode is enabled." },
+      { success: false, message: "Invalid RELOADLY_MODE." },
       { status: 400 }
     );
   }
 
+  const baseUrl = isProduction
+    ? "https://topups.reloadly.com"
+    : "https://topups-sandbox.reloadly.com";
+
   try {
-    // Step 1: Request a Reloadly access token
-    const authResponse = await fetch(
-      "https://auth.reloadly.com/oauth/token",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          client_id: clientId,
-          client_secret: clientSecret,
-          grant_type: "client_credentials",
-          audience: "https://topups-sandbox.reloadly.com",
-        }),
-        cache: "no-store",
-      }
-    );
+    const authResponse = await fetch("https://auth.reloadly.com/oauth/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        client_id: clientId,
+        client_secret: clientSecret,
+        grant_type: "client_credentials",
+        audience: baseUrl,
+      }),
+      cache: "no-store",
+    });
 
     if (!authResponse.ok) {
-      console.error("Reloadly authentication failed:", authResponse.status);
-
+      console.error("Reloadly authentication failed:", await authResponse.text());
       return NextResponse.json(
         { success: false, message: "Reloadly authentication failed." },
         { status: 502 }
@@ -49,36 +56,27 @@ export async function GET() {
     }
 
     const authData = await authResponse.json();
-    const accessToken = authData.access_token;
 
-    if (!accessToken) {
+    if (!authData.access_token) {
       return NextResponse.json(
-        { success: false, message: "Reloadly did not provide an access token." },
+        { success: false, message: "Reloadly did not return an access token." },
         { status: 502 }
       );
     }
 
-    // Step 2: Retrieve supported countries
-    const countriesResponse = await fetch(
-      "https://topups-sandbox.reloadly.com/countries",
-      {
-        method: "GET",
-        headers: {
-          Accept: "application/com.reloadly.topups-v1+json",
-          Authorization: `Bearer ${accessToken}`,
-        },
-        cache: "no-store",
-      }
-    );
+    const countriesResponse = await fetch(`${baseUrl}/countries`, {
+      method: "GET",
+      headers: {
+        Accept: "application/com.reloadly.topups-v1+json",
+        Authorization: `Bearer ${authData.access_token}`,
+      },
+      cache: "no-store",
+    });
 
     if (!countriesResponse.ok) {
-      console.error(
-        "Reloadly countries request failed:",
-        countriesResponse.status
-      );
-
+      console.error("Reloadly countries request failed:", await countriesResponse.text());
       return NextResponse.json(
-        { success: false, message: "Could not retrieve Reloadly countries." },
+        { success: false, message: "Could not retrieve countries from Reloadly." },
         { status: 502 }
       );
     }

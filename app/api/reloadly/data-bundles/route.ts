@@ -18,8 +18,15 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const clientId = process.env.RELOADLY_CLIENT_ID;
-    const clientSecret = process.env.RELOADLY_CLIENT_SECRET;
+    const isProduction = process.env.RELOADLY_MODE === "production";
+
+const clientId = isProduction
+  ? process.env.RELOADLY_PRODUCTION_CLIENT_ID
+  : process.env.RELOADLY_CLIENT_ID;
+
+const clientSecret = isProduction
+  ? process.env.RELOADLY_PRODUCTION_CLIENT_SECRET
+  : process.env.RELOADLY_CLIENT_SECRET;
 
     if (!clientId || !clientSecret) {
       return NextResponse.json(
