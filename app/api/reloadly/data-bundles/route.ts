@@ -18,7 +18,8 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const isProduction = process.env.RELOADLY_MODE === "production";
+    const isProduction =
+  process.env.RELOADLY_MODE === "production";
 
 const clientId = isProduction
   ? process.env.RELOADLY_PRODUCTION_CLIENT_ID
@@ -37,9 +38,6 @@ const clientSecret = isProduction
         { status: 500 }
       );
     }
-
-    const isProduction =
-      process.env.RELOADLY_MODE === "production";
 
     const baseUrl = isProduction
       ? "https://topups.reloadly.com"
