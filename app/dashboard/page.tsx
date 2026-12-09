@@ -8,12 +8,62 @@ import type { User } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 import Navbar from "../components/Navbar";
 
+const services = [
+  {
+    icon: "📱",
+    title: "New Recharge",
+    description: "Send airtime worldwide.",
+    action: "Recharge now",
+    href: "/recharge",
+    accent: "bg-blue-100 text-blue-700",
+  },
+  {
+    icon: "🌐",
+    title: "Data Bundles",
+    description: "Buy mobile data packages.",
+    action: "Browse bundles",
+    href: "/data-bundles",
+    accent: "bg-emerald-100 text-emerald-700",
+  },
+  {
+    icon: "📋",
+    title: "My Transactions",
+    description: "View your orders and history.",
+    action: "View history",
+    href: "/dashboard/transactions",
+    accent: "bg-orange-100 text-orange-700",
+  },
+  {
+    icon: "💳",
+    title: "Payment Methods",
+    description: "Manage your saved cards.",
+    action: "Manage cards",
+    href: "/dashboard/payment-methods",
+    accent: "bg-violet-100 text-violet-700",
+  },
+  {
+    icon: "🎧",
+    title: "Customer Support",
+    description: "Get help with your account.",
+    action: "Get help",
+    href: "/help",
+    accent: "bg-pink-100 text-pink-700",
+  },
+];
+
+const mobileLinks = [
+  { label: "Dashboard", href: "/dashboard", icon: "⌂" },
+  { label: "Recharge", href: "/recharge", icon: "▯" },
+  { label: "Transactions", href: "/dashboard/transactions", icon: "▤" },
+  { label: "Cards", href: "/dashboard/payment-methods", icon: "▱" },
+  { label: "Support", href: "/help", icon: "♧" },
+];
+
 export default function DashboardPage() {
   const router = useRouter();
 
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
-  const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -53,20 +103,6 @@ export default function DashboardPage() {
     };
   }, [router]);
 
-  const handleSignOut = async () => {
-    setSigningOut(true);
-
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      setSigningOut(false);
-      return;
-    }
-
-    router.replace("/account");
-    router.refresh();
-  };
-
   if (loading) {
     return (
       <main className="flex min-h-screen items-center justify-center bg-slate-50">
@@ -93,159 +129,106 @@ export default function DashboardPage() {
     .map((part) => part[0].toUpperCase())
     .join("");
 
-  const services = [
-    {
-      icon: "📱",
-      title: "New Recharge",
-      description: "Send airtime to family and friends around the world.",
-      action: "Recharge now",
-      href: "/recharge",
-      accent: "bg-blue-50 text-blue-700",
-    },
-    {
-      icon: "🌐",
-      title: "Data Bundles",
-      description: "Discover mobile internet packages for supported countries.",
-      action: "Browse bundles",
-      href: "/data-bundles",
-      accent: "bg-indigo-50 text-indigo-700",
-    },
-    {
-      icon: "📋",
-      title: "My Transactions",
-      description: "Review your recharge orders and transaction history.",
-      action: "View history",
-      href: "/dashboard/transactions",
-      accent: "bg-violet-50 text-violet-700",
-    },
-    {
-      icon: "🎧",
-      title: "Customer Support",
-      description: "Find assistance with your account and recharge orders.",
-      action: "Get help",
-      href: "/help",
-      accent: "bg-cyan-50 text-cyan-700",
-    },
-  ];
-
   return (
-    <main className="min-h-screen bg-[#f4f7fc] text-slate-900">
+    <main className="min-h-screen overflow-x-hidden bg-[#f3f7fd] pb-24 text-slate-900 md:pb-0">
       <Navbar />
 
       {/* Welcome banner */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#07152e] via-[#102c60] to-[#234b9a] px-5 py-14 text-white md:px-10 md:py-20">
-        <div className="absolute -right-20 -top-28 h-80 w-80 rounded-full bg-blue-400/10 blur-3xl" />
-        <div className="absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-indigo-400/10 blur-3xl" />
+      <section className="relative overflow-hidden rounded-b-3xl bg-gradient-to-br from-[#061a3c] via-[#073b83] to-[#1749b8] px-5 pb-7 pt-8 text-white sm:px-8 md:rounded-none md:py-14">
+        <div className="pointer-events-none absolute -right-20 top-10 h-64 w-64 rounded-full bg-blue-400/20 blur-3xl" />
 
-        <div className="relative mx-auto flex max-w-7xl flex-col justify-between gap-8 md:flex-row md:items-center">
-          <div>
-            <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-300/20 bg-white/10 px-4 py-2 text-xs font-semibold tracking-wider text-blue-200">
-              <span className="h-2 w-2 rounded-full bg-green-400" />
-              CUSTOMER DASHBOARD
-            </div>
-
-            <h1 className="text-3xl font-bold tracking-tight md:text-5xl">
-              Welcome back, {fullName}!
-            </h1>
-
-            <p className="mt-4 max-w-2xl leading-7 text-blue-100/80">
-              Your world is connected. Manage your account, send mobile
-              credit, and keep track of your recharge activity.
-            </p>
+        <div className="relative mx-auto max-w-7xl">
+          <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-blue-200/20 bg-white/10 px-3 py-2 text-xs font-bold tracking-wide text-blue-100">
+            <span className="h-2 w-2 rounded-full bg-green-400" />
+            CUSTOMER DASHBOARD
           </div>
+
+          <h1 className="max-w-2xl text-3xl font-extrabold leading-tight tracking-tight sm:text-4xl md:text-5xl">
+            Welcome back,
+            <br className="sm:hidden" /> {fullName}!
+          </h1>
+
+          <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100 sm:text-base">
+            Manage your account, send mobile credit, and keep track
+            of your recharge activity.
+          </p>
 
           <Link
             href="/recharge"
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-500 to-indigo-500 px-7 py-4 font-semibold text-white shadow-xl shadow-blue-950/30 transition hover:-translate-y-1 hover:shadow-blue-500/20"
+            className="mt-6 flex w-full items-center justify-center gap-3 rounded-full bg-gradient-to-r from-sky-400 via-blue-500 to-purple-600 px-6 py-4 text-base font-bold text-white shadow-lg transition hover:brightness-110 sm:w-fit sm:px-9"
           >
-            <span>＋</span>
+            <span className="text-2xl leading-none">＋</span>
             Start a Recharge
           </Link>
         </div>
       </section>
 
-      {/* Dashboard content */}
-      <section className="mx-auto max-w-7xl px-5 py-10 md:px-10 md:py-14">
-        {/* Account heading */}
-        <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
-              Your personal space
-            </p>
-            <h2 className="mt-1 text-2xl font-bold tracking-tight md:text-3xl">
-              My Account
-            </h2>
-            <p className="mt-2 text-sm text-slate-500">
-              Manage your Tap Aiwens account and services.
-            </p>
-          </div>
+      {/* Main dashboard */}
+      <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-10 md:py-10">
 
-          <button
-            type="button"
-            onClick={handleSignOut}
-            disabled={signingOut}
-            className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:opacity-60"
-          >
-            {signingOut ? "Signing out..." : "Sign Out"}
-          </button>
-        </div>
-
-        {/* Customer profile */}
-        <div className="mb-10 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm md:p-8">
-          <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-xl font-bold text-white shadow-lg shadow-blue-600/20">
+        {/* Customer account card */}
+        <div className="mb-7 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 text-xl font-extrabold text-white shadow-md sm:h-16 sm:w-16">
               {initials}
             </div>
 
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs">
                 Account holder
               </p>
-              <h3 className="mt-1 text-xl font-bold">{fullName}</h3>
-              <p className="mt-1 break-all text-sm text-slate-500">
+              <h2 className="mt-1 truncate text-base font-extrabold sm:text-xl">
+                {fullName}
+              </h2>
+              <p className="truncate text-xs text-slate-500 sm:text-sm">
                 {user?.email}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 self-start rounded-full bg-green-50 px-4 py-2 text-sm font-semibold text-green-700 sm:self-center">
+            <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-2 text-[10px] font-bold text-green-700 sm:px-4 sm:text-xs">
               <span className="h-2 w-2 rounded-full bg-green-500" />
-              Signed in
+              Signed In
             </div>
           </div>
         </div>
 
-        {/* Services */}
-        <div className="mb-6">
-          <p className="text-sm font-semibold uppercase tracking-wider text-blue-700">
+        {/* Services heading */}
+        <div className="mb-4">
+          <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700">
             Explore our services
           </p>
-          <h2 className="mt-1 text-2xl font-bold tracking-tight">
+          <h2 className="mt-1 text-xl font-extrabold tracking-tight sm:text-2xl md:text-3xl">
             What would you like to do?
           </h2>
         </div>
 
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Responsive service cards */}
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           {services.map((service) => (
             <Link
               key={service.title}
               href={service.href}
-              className="group flex min-h-[245px] flex-col rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-xl hover:shadow-blue-900/5"
+              className={`group flex min-h-[145px] flex-col rounded-2xl border border-slate-200 bg-white p-3 shadow-sm transition hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg sm:min-h-[170px] sm:p-5 md:min-h-[190px] ${
+  service.title === "Customer Support"
+    ? "col-span-2 lg:col-span-1"
+    : ""
+}`}
             >
               <div
-                className={`flex h-14 w-14 items-center justify-center rounded-2xl text-2xl ${service.accent}`}
+                className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl sm:h-12 sm:w-12 sm:text-2xl ${service.accent}`}
               >
                 {service.icon}
               </div>
 
-              <h3 className="mt-5 text-lg font-bold group-hover:text-blue-700">
+              <h3 className="mt-3 text-sm font-extrabold leading-tight group-hover:text-blue-700 sm:mt-4 sm:text-base">
                 {service.title}
               </h3>
 
-              <p className="mt-2 flex-1 text-sm leading-6 text-slate-500">
+              <p className="mt-1.5 flex-1 text-xs leading-5 text-slate-500 sm:text-sm">
                 {service.description}
               </p>
 
-              <div className="mt-5 flex items-center gap-2 text-sm font-bold text-blue-700">
+              <div className="mt-3 flex items-center gap-1 text-xs font-extrabold text-blue-700 sm:text-sm">
                 {service.action}
                 <span className="transition-transform group-hover:translate-x-1">
                   →
@@ -255,25 +238,31 @@ export default function DashboardPage() {
           ))}
         </div>
 
-        {/* Quick action section */}
-        <div className="mt-10 overflow-hidden rounded-2xl bg-gradient-to-r from-[#102b60] to-[#2455a5] p-7 text-white shadow-lg shadow-blue-950/10 md:p-10">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
-            <div>
-              <p className="text-sm font-semibold uppercase tracking-wider text-blue-200">
-                Stay connected
-              </p>
-              <h2 className="mt-2 text-2xl font-bold">
-                Send mobile credit worldwide.
-              </h2>
-              <p className="mt-3 max-w-xl text-sm leading-6 text-blue-100/80">
-                Keep your family and friends connected with convenient
-                international airtime and data bundle services.
-              </p>
+        {/* Stay connected banner */}
+        <div className="mt-7 overflow-hidden rounded-2xl bg-gradient-to-r from-[#071c45] via-[#104c9b] to-[#1470d5] p-5 text-white shadow-lg sm:mt-9 sm:p-7">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3">
+              <div className="hidden h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-400/20 text-3xl sm:flex">
+                📱
+              </div>
+
+              <div>
+                <p className="text-[10px] font-bold uppercase tracking-wider text-blue-200 sm:text-xs">
+                  Stay connected
+                </p>
+                <h2 className="mt-1 text-lg font-extrabold sm:text-xl">
+                  Send mobile credit worldwide.
+                </h2>
+                <p className="mt-2 max-w-lg text-xs leading-5 text-blue-100 sm:text-sm">
+                  Airtime and data bundles for your family and
+                  friends, anytime.
+                </p>
+              </div>
             </div>
 
             <Link
               href="/recharge"
-              className="inline-flex shrink-0 items-center justify-center rounded-xl bg-white px-6 py-4 text-sm font-bold text-blue-800 transition hover:bg-blue-50"
+              className="flex shrink-0 items-center justify-center rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-blue-800 transition hover:bg-blue-50"
             >
               Recharge Now →
             </Link>
@@ -281,9 +270,38 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <footer className="border-t border-slate-200 bg-white px-6 py-8 text-center text-sm text-slate-500">
+      {/* Desktop footer */}
+      <footer className="hidden border-t border-slate-200 bg-white px-6 py-7 text-center text-xs text-slate-500 md:block">
         © 2026 Tap Aiwens. Connecting the world, one recharge at a time.
       </footer>
+
+      {/* Mobile bottom navigation */}
+      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] backdrop-blur-md md:hidden">
+        <div className="mx-auto grid max-w-lg grid-cols-5 px-1 pb-[env(safe-area-inset-bottom)] pt-2">
+          {mobileLinks.map((link) => {
+            const active = link.href === "/dashboard";
+
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-center transition ${
+                  active
+                    ? "text-blue-700"
+                    : "text-slate-500 hover:text-blue-700"
+                }`}
+              >
+                <span className="text-2xl leading-6">
+                  {link.icon}
+                </span>
+                <span className="text-[9px] font-bold sm:text-[10px]">
+                  {link.label}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </main>
   );
 }
