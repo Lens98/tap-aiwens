@@ -3,6 +3,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import CustomerBottomNav from "../../components/CustomerBottomNav";
 import {
   CardElement,
   Elements,
@@ -367,7 +368,7 @@ function PaymentMethodsContent() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f4f7fc] text-slate-900">
+    <main className="min-h-screen bg-[#f4f7fc] pb-24 text-slate-900 md:pb-0">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-5">
           <Link
@@ -590,6 +591,7 @@ function PaymentMethodsContent() {
       <footer className="border-t border-slate-200 bg-white px-5 py-7 text-center text-sm text-slate-500">
         © 2026 Tap Aiwens. Connecting the world, one recharge at a time.
       </footer>
+      <CustomerBottomNav />
     </main>
   );
 }

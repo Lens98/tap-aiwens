@@ -7,7 +7,7 @@ import Link from "next/link";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 import Navbar from "../components/Navbar";
-
+import CustomerBottomNav from "../components/CustomerBottomNav";
 const services = [
   {
     icon: "📱",
@@ -274,34 +274,7 @@ export default function DashboardPage() {
       <footer className="hidden border-t border-slate-200 bg-white px-6 py-7 text-center text-xs text-slate-500 md:block">
         © 2026 Tap Aiwens. Connecting the world, one recharge at a time.
       </footer>
-
-      {/* Mobile bottom navigation */}
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white/95 shadow-[0_-4px_20px_rgba(15,23,42,0.08)] backdrop-blur-md md:hidden">
-        <div className="mx-auto grid max-w-lg grid-cols-5 px-1 pb-[env(safe-area-inset-bottom)] pt-2">
-          {mobileLinks.map((link) => {
-            const active = link.href === "/dashboard";
-
-            return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-lg px-1 text-center transition ${
-                  active
-                    ? "text-blue-700"
-                    : "text-slate-500 hover:text-blue-700"
-                }`}
-              >
-                <span className="text-2xl leading-6">
-                  {link.icon}
-                </span>
-                <span className="text-[9px] font-bold sm:text-[10px]">
-                  {link.label}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+      <CustomerBottomNav />
     </main>
   );
 }

@@ -4,7 +4,7 @@
 import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Navbar from "../components/Navbar";
-
+import CustomerBottomNav from "../components/CustomerBottomNav";
 type Country = {
   name: string;
   isoName: string;
@@ -289,7 +289,7 @@ router.push(
     <>
       <Navbar />
 
-      <main className="min-h-screen bg-[#f4f7fc]">
+      <main className="min-h-screen bg-[#f4f7fc] pb-24 md:pb-0">
         {/* HERO */}
         <section className="relative overflow-hidden bg-gradient-to-br from-[#071936] via-[#0b2450] to-[#1744a5] px-4 py-8 text-white sm:px-6 sm:py-10 lg:py-12">
           <div className="absolute -right-24 -top-24 h-80 w-80 rounded-full bg-blue-400/20 blur-3xl" />
@@ -672,6 +672,7 @@ router.push(
             <span>💙 Tap Aiwens</span>
           </div>
         </section>
+        <CustomerBottomNav />
       </main>
     </>
   );

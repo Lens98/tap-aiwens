@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Navbar from "../components/Navbar";
-
+import CustomerBottomNav from "../components/CustomerBottomNav";
 const faqs = [
   {
     question: "How do I send a mobile recharge?",
@@ -54,7 +54,7 @@ export default function HelpPage() {
   }
 
   return (
-    <main className="min-h-screen bg-gray-50">
+    <main className="min-h-screen bg-gray-50 pb-24 md:pb-0">
       <Navbar />
 
       {/* HERO */}
@@ -339,6 +339,7 @@ export default function HelpPage() {
           </p>
         </div>
       </footer>
+      <CustomerBottomNav />
     </main>
   );
 }

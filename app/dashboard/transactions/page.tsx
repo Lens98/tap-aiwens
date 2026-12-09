@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "../../../lib/supabase";
 import Navbar from "../../components/Navbar";
-
+import CustomerBottomNav from "../../components/CustomerBottomNav";
 
 type Transaction = {
   id: string;
@@ -230,7 +230,7 @@ export default function TransactionsPage() {
   if (!user) return null;
 
   return (
-    <main className="min-h-screen bg-slate-50 text-slate-900">
+    <main className="min-h-screen bg-slate-50 pb-24 text-slate-900 md:pb-0">
       <Navbar />
 
       <section className="bg-gradient-to-br from-slate-950 via-blue-950 to-blue-900 px-5 py-12 text-white md:px-10">
@@ -465,6 +465,7 @@ export default function TransactionsPage() {
       <footer className="border-t border-slate-200 bg-white px-6 py-8 text-center text-sm text-slate-500">
         © 2026 Tap Aiwens. Connecting the world, one recharge at a time.
       </footer>
+      <CustomerBottomNav />
     </main>
   );
 }
