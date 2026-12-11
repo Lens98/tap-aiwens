@@ -4,7 +4,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Navbar from "./components/Navbar";
-
+import Image from "next/image";
+import Link from "next/link";
 type Country = {
   name: string;
   isoName: string;
@@ -830,14 +831,23 @@ export default function HomePage() {
 <footer className="bg-[#06142b] px-5 pb-6 pt-12 text-white sm:px-8">
   <div className="mx-auto max-w-7xl">
 
-    {/* Brand */}
-    <div className="mb-10 border-b border-white/10 pb-8 lg:mb-12">
-      <div className="flex items-center gap-3">
-        <span className="text-3xl">🌎</span>
-        <span className="text-2xl font-extrabold tracking-tight">
-          Global<span className="text-blue-400">Recharge</span>
-        </span>
-      </div>
+   {/* Brand */}
+<div className="mb-10 border-b border-white/10 pb-8 lg:mb-12">
+  <Link
+    href="/"
+    aria-label="Tap Aiwens home"
+    className="inline-flex items-center"
+  >
+    <div className="relative h-14 w-[190px] overflow-hidden">
+      <Image
+        src="/tap-aiwens-final.png"
+        alt="Tap Aiwens"
+        fill
+        sizes="190px"
+        className="object-contain object-left"
+      />
+    </div>
+  </Link>
 
       <p className="mt-4 max-w-md text-sm leading-6 text-gray-400">
         Connecting families and friends through convenient international
