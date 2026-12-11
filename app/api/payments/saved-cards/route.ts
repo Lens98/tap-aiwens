@@ -19,19 +19,26 @@ async function getAuthenticatedCustomer(request: NextRequest) {
 
   if (error || !user) return null;
 
-  const { data: profile, error: profileError } =
-    await supabaseAdmin
-      .from("stripe_customer_profiles")
-      .select("stripe_customer_id")
-      .eq("user_id", user.id)
-      .maybeSingle();
+  const stripeMode = process.env.STRIPE_MODE || "sandbox";
 
-  if (profileError) throw profileError;
+if (stripeMode !== "sandbox" && stripeMode !== "live") {
+  throw new Error("Invalid Stripe mode.");
+}
 
-  return {
-    user,
-    stripeCustomerId: profile?.stripe_customer_id || null,
-  };
+const { data: profile, error: profileError } =
+  await supabaseAdmin
+    .from("stripe_customers")
+    .select("stripe_customer_id")
+    .eq("user_id", user.id)
+    .eq("stripe_mode", stripeMode)
+    .maybeSingle();
+
+if (profileError) throw profileError;
+
+return {
+  user,
+  stripeCustomerId: profile?.stripe_customer_id || null,
+};
 }
 
 // Retrieve saved cards.
@@ -218,28 +225,27 @@ export async function DELETE(request: NextRequest) {
       );
     }
 
-    const customer = await stripe.customers.retrieve(customerId);
+const customer = await stripe.customers.retrieve(customerId);
 
-    if (
-      !customer.deleted &&
-      customer.invoice_settings.default_payment_method === paymentMethodId
-    ) {
-      await stripe.customers.update(customerId, {
-  invoice_settings: {
-    default_payment_method: "",
-  },
-});
-    }
+if (!customer.deleted) {
+  const defaultMethod =
+    customer.invoice_settings.default_payment_method;
 
-    await stripe.paymentMethods.detach(paymentMethodId);
+  const defaultMethodId =
+    typeof defaultMethod === "string"
+      ? defaultMethod
+      : defaultMethod?.id || null;
 
-    const { error: deleteError } = await supabaseAdmin
-      .from("customer_payment_methods")
-      .delete()
-      .eq("user_id", auth.user.id)
-      .eq("stripe_payment_method_id", paymentMethodId);
+  if (defaultMethodId === paymentMethodId) {
+    await stripe.customers.update(customerId, {
+      invoice_settings: {
+        default_payment_method: "",
+      },
+    });
+  }
+}
 
-    if (deleteError) throw deleteError;
+await stripe.paymentMethods.detach(paymentMethodId);
 
     return NextResponse.json({
       success: true,

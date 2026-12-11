@@ -47,6 +47,7 @@ function CardSetupForm({
 
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [saveConsent, setSaveConsent] = useState(false);
 
   const handleSave = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -96,8 +97,9 @@ function CardSetupForm({
             Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
-            setupIntentId: result.setupIntent.id,
-          }),
+  setupIntentId: result.setupIntent.id,
+  saveConsent: true,
+}),
         }
       );
 
@@ -150,6 +152,20 @@ function CardSetupForm({
         Your card information is securely processed by Stripe.
         Tap Aiwens does not store your full card number or security code.
       </p>
+      <label className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-slate-700">
+  <input
+    type="checkbox"
+    checked={saveConsent}
+    onChange={(event) => setSaveConsent(event.target.checked)}
+    required
+    className="mt-1 h-4 w-4 accent-blue-700"
+  />
+  <span>
+    I agree to save this card securely with Stripe for use
+    in my future purchases on Tap Aiwens. Saving my card
+    does not authorize automatic charges.
+  </span>
+</label>
 
       {error && (
         <div className="rounded-xl bg-red-50 p-3 text-sm text-red-700">
@@ -160,7 +176,7 @@ function CardSetupForm({
       <div className="flex flex-col gap-3 sm:flex-row">
         <button
           type="submit"
-          disabled={!stripe || saving}
+          disabled={!stripe || saving || !saveConsent}
           className="flex-1 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white hover:bg-blue-800 disabled:opacity-50"
         >
           {saving ? "Saving card..." : "Save Card Securely"}

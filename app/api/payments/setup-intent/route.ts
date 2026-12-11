@@ -29,57 +29,69 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Find the customer's existing Stripe profile.
-    const { data: profile, error: profileError } =
+   // Find the customer's existing Stripe Customer.
+const stripeMode = process.env.STRIPE_MODE || "sandbox";
+
+if (stripeMode !== "sandbox" && stripeMode !== "live") {
+  throw new Error("Invalid Stripe mode.");
+}
+
+const { data: profile, error: profileError } =
+  await supabaseAdmin
+    .from("stripe_customers")
+    .select("stripe_customer_id")
+    .eq("user_id", user.id)
+    .eq("stripe_mode", stripeMode)
+    .maybeSingle();
+
+if (profileError) {
+  throw profileError;
+}
+
+let stripeCustomerId = profile?.stripe_customer_id;
+
+if (!stripeCustomerId) {
+  const customer = await stripe.customers.create({
+    email: user.email || undefined,
+    metadata: {
+      supabaseUserId: user.id,
+      stripeMode,
+    },
+  });
+
+  const { error: saveError } = await supabaseAdmin
+    .from("stripe_customers")
+    .insert({
+      user_id: user.id,
+      stripe_mode: stripeMode,
+      stripe_customer_id: customer.id,
+    });
+
+  if (saveError) {
+    const { data: existingCustomer, error: retryError } =
       await supabaseAdmin
-        .from("stripe_customer_profiles")
+        .from("stripe_customers")
         .select("stripe_customer_id")
         .eq("user_id", user.id)
+        .eq("stripe_mode", stripeMode)
         .maybeSingle();
 
-    if (profileError) {
-      throw profileError;
+    if (retryError || !existingCustomer) {
+      throw saveError;
     }
 
-    let stripeCustomerId = profile?.stripe_customer_id;
-
-    // Create a Stripe customer if one does not exist.
-    if (!stripeCustomerId) {
-      const customer = await stripe.customers.create(
-        {
-          email: user.email,
-          name:
-            typeof user.user_metadata?.full_name === "string"
-              ? user.user_metadata.full_name
-              : undefined,
-          metadata: {
-            supabase_user_id: user.id,
-          },
-        },
-        {
-          idempotencyKey: `tap-aiwens-customer-${user.id}`,
-        }
-      );
-
-      stripeCustomerId = customer.id;
-
-      const { error: saveError } = await supabaseAdmin
-        .from("stripe_customer_profiles")
-        .upsert(
-          {
-            user_id: user.id,
-            stripe_customer_id: stripeCustomerId,
-          },
-          { onConflict: "user_id" }
-        );
-
-      if (saveError) {
-        throw saveError;
-      }
-    }
+    await stripe.customers.del(customer.id);
+    stripeCustomerId = existingCustomer.stripe_customer_id;
+  } else {
+    stripeCustomerId = customer.id;
+  }
+}
+if (!stripeCustomerId) {
+  throw new Error("Stripe Customer ID is missing.");
+}
 
     // Initialize secure card setup for future off-session payments.
-    const setupIntent = await stripe.setupIntents.create({
+const setupIntent = await stripe.setupIntents.create({
   customer: stripeCustomerId,
   usage: "off_session",
   metadata: {

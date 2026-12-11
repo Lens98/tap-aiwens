@@ -6,6 +6,63 @@ import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
 const SANDBOX_URL = "https://topups-sandbox.reloadly.com";
 const PRODUCTION_URL = "https://topups.reloadly.com";
 const AUTH_URL = "https://auth.reloadly.com/oauth/token";
+async function getOrCreateStripeCustomer(
+  user: { id: string; email?: string | null },
+  stripeMode: "sandbox" | "live"
+): Promise<string> {
+  // Check whether this user already has a Stripe Customer.
+  const { data: existing, error: lookupError } = await supabaseAdmin
+    .from("stripe_customers")
+    .select("stripe_customer_id")
+    .eq("user_id", user.id)
+    .eq("stripe_mode", stripeMode)
+    .maybeSingle();
+
+  if (lookupError) {
+    throw lookupError;
+  }
+
+  if (existing) {
+    return existing.stripe_customer_id;
+  }
+
+  // Create a Stripe Customer if one does not exist.
+  const customer = await stripe.customers.create({
+    email: user.email || undefined,
+    metadata: {
+      supabaseUserId: user.id,
+      stripeMode,
+    },
+  });
+
+  // Save the connection in Supabase.
+  const { error: insertError } = await supabaseAdmin
+    .from("stripe_customers")
+    .insert({
+      user_id: user.id,
+      stripe_mode: stripeMode,
+      stripe_customer_id: customer.id,
+    });
+
+  if (insertError) {
+    // Another request may have created the customer at the same time.
+    const { data: winner, error: retryError } = await supabaseAdmin
+      .from("stripe_customers")
+      .select("stripe_customer_id")
+      .eq("user_id", user.id)
+      .eq("stripe_mode", stripeMode)
+      .maybeSingle();
+
+    if (retryError || !winner) {
+      throw insertError;
+    }
+
+    await stripe.customers.del(customer.id);
+    return winner.stripe_customer_id;
+  }
+
+  return customer.id;
+}
 
 function getBundleDescription(
   operator: any,
@@ -54,6 +111,7 @@ async function createGiftCardCheckout(
   request: NextRequest,
   user: any,
   body: any,
+  stripeCustomerId: string,
   onSessionCreated: (sessionId: string) => void
 )
 {
@@ -184,6 +242,11 @@ if (!/^[A-Z]{2}$/.test(countryCode)) {
   // Create Stripe Checkout.
   const session = await stripe.checkout.sessions.create({
     mode: "payment",
+    customer: stripeCustomerId,
+saved_payment_method_options: {
+  payment_method_save: "enabled",
+  payment_method_remove: "enabled",
+},
 
     client_reference_id: orderId,
 
@@ -214,8 +277,7 @@ if (!/^[A-Z]{2}$/.test(countryCode)) {
       amount: customerPrice.toFixed(2),
     },
 
-    success_url:
-      `${request.nextUrl.origin}/checkout?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+   success_url: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
 
     cancel_url:
       `${request.nextUrl.origin}/checkout?payment=cancelled`,
@@ -293,6 +355,7 @@ export async function POST(request: NextRequest) {
   let createdSessionId: string | null = null;
 
   try {
+    const origin = request.nextUrl.origin;
     const stripeMode = process.env.STRIPE_MODE || "sandbox";
 const reloadlyMode = process.env.RELOADLY_MODE || "sandbox";
 
@@ -357,7 +420,10 @@ if (!clientId || !clientSecret) {
         { status: 401 }
       );
     }
-
+   const stripeCustomerId = await getOrCreateStripeCustomer(
+  user,
+  stripeMode as "sandbox" | "live"
+);
     // Validate the basic order information.
     const body = await request.json();
 
@@ -366,6 +432,7 @@ if (body.type === "giftcard") {
   request,
   user,
   body,
+  stripeCustomerId,
   (sessionId) => {
     createdSessionId = sessionId;
   }
@@ -542,6 +609,11 @@ const {
     // Create Stripe Checkout using verified information.
     const session = await stripe.checkout.sessions.create({
       mode: "payment",
+      customer: stripeCustomerId,
+saved_payment_method_options: {
+  payment_method_save: "enabled",
+  payment_method_remove: "enabled",
+},
 
       client_reference_id: orderId,
 
@@ -578,8 +650,7 @@ const {
         bundleDuration: bundleDuration || "",
       },
 
-      success_url:
-        `${request.nextUrl.origin}/checkout?payment=success&session_id={CHECKOUT_SESSION_ID}`,
+     success_url: `${request.nextUrl.origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
 
       cancel_url:
         `${request.nextUrl.origin}/checkout?payment=cancelled`,
