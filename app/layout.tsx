@@ -2,7 +2,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
+import ServiceWorkerRegister from "./service-worker-register";
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -17,6 +17,23 @@ export const metadata: Metadata = {
   title: "Tap Aiwens | Global Recharge",
   description:
     "Recharge phones, send airtime, and purchase mobile data bundles worldwide with Tap Aiwens.",
+
+  applicationName: "Tap Aiwens",
+
+  manifest: "/manifest.webmanifest",
+  icons: {
+  apple: "/apple-touch-icon.png",
+},
+
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Tap Aiwens",
+  },
+
+  formatDetection: {
+    telephone: false,
+  },
 };
 
 export const viewport: Viewport = {
@@ -34,8 +51,9 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="flex min-h-full flex-col">
-        {children}
-      </body>
+  <ServiceWorkerRegister />
+  {children}
+</body>
     </html>
   );
 }
