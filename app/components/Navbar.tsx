@@ -74,7 +74,10 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="relative z-50 bg-[#071936] text-white">
+    <nav
+  id="site-navbar"
+  className="relative z-50 bg-[#071936] text-white"
+>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 md:py-5">
 
         {/* TAP AIWENS LOGO */}
