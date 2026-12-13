@@ -35,13 +35,16 @@ export default function AccountPage() {
         return;
       }
 
-      setUser(data.session?.user ?? null);
+     setUser(data.session?.user ?? null);
 
-      const params = new URLSearchParams(window.location.search);
-      if (params.get("mode") === "reset") {
-        setMode("reset");
-        setMessage("Choose a new password for your account.");
-      }
+const params = new URLSearchParams(window.location.search);
+
+if (params.get("mode") === "reset") {
+  setMode("reset");
+  setMessage("Choose a new password for your account.");
+} else if (data.session?.user) {
+  router.replace("/dashboard");
+}
     };
 
     loadSession();
