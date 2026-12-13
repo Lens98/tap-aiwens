@@ -173,7 +173,7 @@ export default function AppLoginPage() {
   }
 
   return (
-    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-b from-[#001b4d] via-[#003b91] to-[#001b4d] px-5 py-8 text-slate-900">
+    <main className="relative flex h-[100dvh] min-h-[100dvh] items-center justify-center overflow-hidden bg-gradient-to-b from-[#001b4d] via-[#003b91] to-[#001b4d] px-4 py-2 text-slate-900">
 
       {/* Decorative world background */}
       <div className="pointer-events-none absolute inset-0 opacity-20">
@@ -185,30 +185,30 @@ export default function AppLoginPage() {
       <div className="relative z-10 w-full max-w-md">
 
         {/* Logo and brand */}
-        <header className="mb-8 text-center text-white">
+        <header className="mb-3 text-center text-white">
           <img
             src="/icon-512.png"
             alt="Tap Aiwens"
-            className="mx-auto mb-5 h-28 w-28 rounded-[2rem] object-contain shadow-2xl shadow-blue-950/50"
+            className="mx-auto mb-2 h-16 w-16 rounded-2xl object-contain shadow-xl shadow-blue-950/50"
           />
 
-          <h1 className="text-4xl font-extrabold tracking-tight">
+          <h1 className="text-2xl font-extrabold tracking-tight">
             Tap Aiwens
           </h1>
 
-          <p className="mt-2 text-xl font-bold text-yellow-400">
+          <p className="mt-1 text-base font-bold text-yellow-400">
             Global Recharge
           </p>
 
-          <p className="mx-auto mt-4 max-w-sm text-sm leading-6 text-blue-100">
+          <p className="mx-auto mt-1 max-w-sm text-xs leading-4 text-blue-100">
             Recharge phones, send airtime, and buy data bundles worldwide.
           </p>
         </header>
 
         {/* Login card */}
-        <section className="rounded-[2rem] bg-white p-6 shadow-2xl shadow-black/30 sm:p-8">
+        <section className="rounded-3xl bg-white p-4 shadow-2xl shadow-black/30 sm:p-6">
 
-          <div className="mb-7 text-center">
+          <div className="mb-3 text-center">
             <h2 className="text-3xl font-extrabold text-[#071d49]">
               {mode === "login"
                 ? "Welcome Back"
@@ -238,7 +238,7 @@ export default function AppLoginPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-3">
 
             {mode === "signup" && (
               <div>
@@ -272,7 +272,7 @@ export default function AppLoginPage() {
                   autoComplete="email"
                   required
                   disabled={mode === "reset"}
-                  className="w-full bg-transparent py-4 outline-none"
+                  className="w-full bg-transparent py-3 outline-none"
                 />
               </div>
             </div>
@@ -338,7 +338,7 @@ export default function AppLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-gradient-to-r from-blue-700 to-blue-950 py-4 text-lg font-bold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60"
+              className="w-full rounded-full bg-gradient-to-r from-blue-700 to-blue-950 py-3 text-base font-bold text-white shadow-lg transition hover:brightness-110 disabled:opacity-60"
             >
               {loading
                 ? "Please wait..."
