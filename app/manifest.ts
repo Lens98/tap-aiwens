@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Tap Aiwens",
     description:
       "Recharge phones, send airtime, and purchase mobile data bundles worldwide.",
-    start_url: "/account",
+    start_url: "/app-login",
     scope: "/",
     display: "standalone",
     background_color: "#ffffff",
