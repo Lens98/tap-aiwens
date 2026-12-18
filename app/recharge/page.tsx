@@ -483,23 +483,28 @@ const destinationSymbol =
                       </p>
 
                       {availableAmounts.length > 0 && (
-                        <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3">
-                          {availableAmounts.map((value) => (
-                            <button
-                              key={value}
-                              type="button"
-                              onClick={() => setAmount(String(value))}
-                              className={`min-h-12 rounded-xl border-2 px-3 py-3 text-base font-bold transition ${
-                                amount === String(value)
-                                  ? "border-blue-600 bg-blue-600 text-white shadow-lg"
-                                  : "border-gray-200 bg-white text-gray-700 hover:border-blue-300"
-                              }`}
-                            >
-                              ${value}
-                            </button>
-                          ))}
-                        </div>
-                      )}
+  <div className="mb-4">
+    <div className="flex gap-3 overflow-x-auto pb-3 scrollbar-thin scrollbar-thumb-blue-300 scrollbar-track-gray-100">
+      {availableAmounts.map((value) => (
+        <button
+          key={value}
+          type="button"
+          onClick={() => setAmount(String(value))}
+          className={`min-w-[76px] shrink-0 rounded-xl border-2 px-4 py-3 text-base font-bold transition ${
+            amount === String(value)
+              ? "border-blue-600 bg-blue-600 text-white shadow-md"
+              : "border-gray-200 bg-white text-gray-700 hover:border-blue-300"
+          }`}
+        >
+          ${value}
+        </button>
+      ))}
+    </div>
+    <p className="mt-1 text-xs text-gray-400">
+      Swipe left or right to see more amounts.
+    </p>
+  </div>
+)}
 
                       {isRangeOperator && (
                         <>
@@ -558,19 +563,82 @@ const destinationSymbol =
                   <span>Secure and simple checkout</span>
                 </div>
               </div>
+              {/* MOBILE RECHARGE SUMMARY */}
+<div className="mt-6 rounded-2xl bg-gradient-to-br from-[#071936] to-[#1744a5] p-4 text-white shadow-lg lg:hidden">
+  <p className="text-xs font-semibold text-blue-200">
+    YOUR RECHARGE
+  </p>
+
+  <h3 className="mt-2 text-xl font-bold">
+    Recharge Summary
+  </h3>
+
+  <div className="mt-4 space-y-3 rounded-xl border border-white/10 bg-white/10 p-3">
+    <div className="flex justify-between gap-3">
+      <span className="text-sm text-blue-200">Destination</span>
+      <span className="text-right font-semibold">{selectedFlag} {country}</span>
+    </div>
+
+    <div className="flex justify-between gap-3">
+      <span className="text-sm text-blue-200">Phone</span>
+      <span className="text-right font-semibold">{phone || "Not entered yet"}</span>
+    </div>
+
+    {operator && (
+      <div className="flex justify-between gap-3">
+        <span className="text-sm text-blue-200">Operator</span>
+        <span className="text-right font-semibold">{operator.name}</span>
+      </div>
+    )}
+  </div>
+
+  <div className="mt-4 flex justify-between">
+    <span className="text-sm text-blue-200">Recharge Amount</span>
+    <span className="font-bold">${(Number(amount) || 0).toFixed(2)}</span>
+  </div>
+
+  <div className="mt-3 flex justify-between">
+    <span className="text-sm text-blue-200">Service Fee</span>
+    <span className="font-semibold">
+      ${(Math.max(99, Math.round((Number(amount) || 0) * 5)) / 100).toFixed(2)}
+    </span>
+  </div>
+
+  <div className="mt-4 flex justify-between border-t border-white/20 pt-4">
+    <span className="font-bold">Total to Pay</span>
+    <span className="text-2xl font-extrabold text-emerald-300">
+      {(
+        (Number(amount) || 0) +
+        Math.max(99, Math.round((Number(amount) || 0) * 5)) / 100
+      ).toFixed(2)}
+    </span>
+  </div>
+
+  <div className="mt-4 border-t border-white/20 pt-4">
+    <p className="text-sm text-blue-200">Estimated recipient receives</p>
+    <p className="mt-1 text-xl font-extrabold text-emerald-300">
+      {destinationAmount !== null
+        ? `${destinationSymbol} ${destinationAmount.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          })}`
+        : "Estimate unavailable"}
+    </p>
+  </div>
+</div>
 
               {/* SUMMARY */}
-              <div className="min-w-0 space-y-4 lg:sticky lg:top-24">
-                <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#071936] to-[#1744a5] p-5 text-white shadow-lg sm:p-6">
+              <div className="hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block">
+                <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#071936] to-[#1744a5] p-4 text-white shadow-lg sm:p-6">
                   <p className="text-sm font-medium text-blue-200">
                     YOUR RECHARGE
                   </p>
 
-                  <h2 className="mt-3 text-2xl font-bold">
+                  <h2 className="mt-2 text-xl font-bold sm:mt-3 sm:text-2xl">
                     Recharge Summary
                   </h2>
 
-                  <div className="mt-5 rounded-xl border border-white/10 bg-white/10 p-4">
+                 <div className="mt-4 rounded-xl border border-white/10 bg-white/10 p-3 sm:mt-5 sm:p-4">
                     <div className="flex items-center gap-4">
                       <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/10 text-3xl">
                         {selectedFlag}
@@ -601,13 +669,13 @@ const destinationSymbol =
                     )}
                   </div>
 
-                  <div className="mt-5">
+                  <div className="mt-4 sm:mt-5">
                     <p className="text-sm text-blue-200">
                       Selected amount
                     </p>
 
                     <div className="mt-2 flex items-center justify-between">
-                      <span className="text-3xl font-extrabold sm:text-4xl">
+                      <span className="text-2xl font-extrabold sm:text-4xl">
                         ${(Number(amount) || 0).toFixed(2)}
                       </span>
 
@@ -616,13 +684,30 @@ const destinationSymbol =
                       </span>
                     </div>
                   </div>
-                  <div className="mt-5 border-t border-white/20 pt-5">
+                  <div className="mt-4 space-y-3 border-t border-white/20 pt-4 sm:mt-5 sm:pt-5">
+  <div className="flex items-center justify-between text-sm">
+    <span className="text-blue-200">Service Fee</span>
+    <span className="font-semibold">
+      ${(Math.max(99, Math.round((Number(amount) || 0) * 5)) / 100).toFixed(2)}
+    </span>
+  </div>
+
+  <div className="flex items-center justify-between border-t border-white/20 pt-3">
+    <span className="font-bold">Total to Pay</span>
+    <span className="text-2xl font-extrabold text-emerald-300">
+      ${(
+        (Number(amount) || 0) +
+        Math.max(99, Math.round((Number(amount) || 0) * 5)) / 100
+      ).toFixed(2)}
+    </span>
+  </div>
+</div>
   <p className="text-sm font-medium text-blue-200">
     Estimated recipient receives
   </p>
 
   {destinationAmount !== null ? (
-    <p className="mt-2 text-2xl font-extrabold text-emerald-300 sm:text-3xl">
+    <p className="mt-2 text-xl font-extrabold text-emerald-300 sm:text-3xl">
       {destinationSymbol}{" "}
       {destinationAmount.toLocaleString(undefined, {
         minimumFractionDigits: 2,
@@ -639,7 +724,7 @@ const destinationSymbol =
     This is an estimate. The final amount received may vary.
   </p>
 </div>
-                </div>
+                
 
                 {/* BENEFITS */}
                 <div className="rounded-2xl border border-gray-100 bg-white p-5 shadow-sm sm:p-6">
