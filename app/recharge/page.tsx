@@ -544,26 +544,7 @@ const destinationSymbol =
                     </>
                   )}
                 </div>
-
-                {/* CHECKOUT BUTTON */}
-                <button
-                  onClick={continueToCheckout}
-                  disabled={
-                    detectionStatus !== "success" ||
-                    !operator ||
-                    !amountIsValid
-                  }
-                  className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3.5 text-base font-bold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 sm:py-4"
-                >
-                  Continue to Checkout →
-                </button>
-
-                <div className="mt-5 flex items-center justify-center gap-2 text-sm text-gray-400">
-                  <span>🔒</span>
-                  <span>Secure and simple checkout</span>
-                </div>
-              </div>
-              {/* MOBILE RECHARGE SUMMARY */}
+                 {/* MOBILE RECHARGE SUMMARY */}
 <div className="mt-6 rounded-2xl bg-gradient-to-br from-[#071936] to-[#1744a5] p-4 text-white shadow-lg lg:hidden">
   <p className="text-xs font-semibold text-blue-200">
     YOUR RECHARGE
@@ -607,10 +588,10 @@ const destinationSymbol =
   <div className="mt-4 flex justify-between border-t border-white/20 pt-4">
     <span className="font-bold">Total to Pay</span>
     <span className="text-2xl font-extrabold text-emerald-300">
-      {(
-        (Number(amount) || 0) +
-        Math.max(99, Math.round((Number(amount) || 0) * 5)) / 100
-      ).toFixed(2)}
+      ${(
+  (Number(amount) || 0) +
+  Math.max(99, Math.round((Number(amount) || 0) * 5)) / 100
+).toFixed(2)}
     </span>
   </div>
 
@@ -627,6 +608,26 @@ const destinationSymbol =
   </div>
 </div>
 
+
+                {/* CHECKOUT BUTTON */}
+                <button
+                  onClick={continueToCheckout}
+                  disabled={
+                    detectionStatus !== "success" ||
+                    !operator ||
+                    !amountIsValid
+                  }
+                  className="w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 py-3.5 text-base font-bold text-white shadow-lg shadow-blue-600/20 transition hover:-translate-y-0.5 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-50 sm:py-4"
+                >
+                  Continue to Checkout →
+                </button>
+
+                <div className="mt-5 flex items-center justify-center gap-2 text-sm text-gray-400">
+                  <span>🔒</span>
+                  <span>Secure and simple checkout</span>
+                </div>
+              </div>
+             
               {/* SUMMARY */}
               <div className="hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block">
                 <div className="overflow-hidden rounded-2xl bg-gradient-to-br from-[#071936] to-[#1744a5] p-4 text-white shadow-lg sm:p-6">
@@ -696,9 +697,9 @@ const destinationSymbol =
     <span className="font-bold">Total to Pay</span>
     <span className="text-2xl font-extrabold text-emerald-300">
       ${(
-        (Number(amount) || 0) +
-        Math.max(99, Math.round((Number(amount) || 0) * 5)) / 100
-      ).toFixed(2)}
+  (Number(amount) || 0) +
+  Math.max(99, Math.round((Number(amount) || 0) * 5)) / 100
+).toFixed(2)}
     </span>
   </div>
 </div>
@@ -783,7 +784,6 @@ const destinationSymbol =
             </div>
           </div>
         </section>
-
         {/* FOOTER TRUST */}
         <section className="border-t border-gray-200 bg-white px-4 py-6 sm:px-6">
           <div className="mx-auto flex max-w-7xl flex-wrap justify-center gap-x-5 gap-y-2 text-center text-xs text-gray-500 sm:gap-8 sm:text-sm">
