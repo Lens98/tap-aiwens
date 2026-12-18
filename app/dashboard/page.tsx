@@ -41,16 +41,7 @@ const services = [
     href: "/dashboard/payment-methods",
     accent: "bg-violet-100 text-violet-700",
   },
-  {
-    icon: "🎧",
-    title: "Customer Support",
-    description: "Get help with your account.",
-    action: "Get help",
-    href: "/help",
-    accent: "bg-pink-100 text-pink-700",
-  },
-];
-
+]
 const mobileLinks = [
   { label: "Dashboard", href: "/dashboard", icon: "⌂" },
   { label: "Recharge", href: "/recharge", icon: "▯" },
@@ -165,33 +156,6 @@ export default function DashboardPage() {
 
       {/* Main dashboard */}
       <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 md:px-10 md:py-10">
-
-        {/* Customer account card */}
-        <div className="mb-7 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
-          <div className="flex items-center gap-3 sm:gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 text-xl font-extrabold text-white shadow-md sm:h-16 sm:w-16">
-              {initials}
-            </div>
-
-            <div className="min-w-0 flex-1">
-              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-xs">
-                Account holder
-              </p>
-              <h2 className="mt-1 truncate text-base font-extrabold sm:text-xl">
-                {fullName}
-              </h2>
-              <p className="truncate text-xs text-slate-500 sm:text-sm">
-                {user?.email}
-              </p>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1.5 rounded-full bg-green-50 px-2.5 py-2 text-[10px] font-bold text-green-700 sm:px-4 sm:text-xs">
-              <span className="h-2 w-2 rounded-full bg-green-500" />
-              Signed In
-            </div>
-          </div>
-        </div>
-
         {/* Services heading */}
         <div className="mb-4">
           <p className="text-xs font-extrabold uppercase tracking-wider text-blue-700">

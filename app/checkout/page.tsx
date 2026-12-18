@@ -117,6 +117,14 @@ function CheckoutContent() {
 
   const isBundle = orderType === "bundle";
   const numericAmount = Number(amount);
+  // Display the 5% service fee with a $0.99 minimum.
+const serviceFeeCents = Math.max(
+  99,
+  Math.round(numericAmount * 5)
+);
+
+const serviceFee = serviceFeeCents / 100;
+const customerTotal = numericAmount + serviceFee;
 
   const estimatedReceive =
     fxRate !== null && Number.isFinite(numericAmount) && numericAmount > 0
@@ -585,6 +593,14 @@ function CheckoutContent() {
                 </span>
                 <span className="font-semibold text-gray-900">${amount} USD</span>
               </div>
+              <div className="flex items-start justify-between gap-4">
+  <span className="text-sm text-gray-500">
+    Service fee (5%, minimum $0.99)
+  </span>
+  <span className="font-semibold text-gray-900">
+    ${serviceFee.toFixed(2)} USD
+  </span>
+</div>
 
               {fxRate !== null && currencyCode && (
                 <div className="flex items-start justify-between gap-4">
@@ -604,7 +620,12 @@ function CheckoutContent() {
                 </div>
               </div>
             </div>
-
+             <div className="border-t border-gray-200 pt-5">
+  <div className="flex justify-between text-lg font-bold text-gray-900">
+    <span>Total</span>
+    <span>${customerTotal.toFixed(2)} USD</span>
+  </div>
+</div>
             <div className="mt-5 rounded-xl bg-blue-50 p-4">
               <div className="font-semibold text-blue-900">
                 {isBundle

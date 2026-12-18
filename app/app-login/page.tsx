@@ -396,9 +396,9 @@ export default function AppLoginPage() {
           </div>
         </section>
 
-        <footer className="mt-7 text-center text-xs text-blue-100/70">
-          © 2026 Tap Aiwens. Connecting the world, one recharge at a time.
-        </footer>
+        <div className="mt-7 border-t border-slate-100 pt-5 text-center text-xs text-slate-400">
+  🔒 Secure sign-in powered by Tap Aiwens
+</div>
 
       </div>
     </main>

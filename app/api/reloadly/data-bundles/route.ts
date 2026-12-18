@@ -1,9 +1,7 @@
-
 import { NextRequest, NextResponse } from "next/server";
-
 export async function GET(request: NextRequest) {
   try {
-    const countryCode = request.nextUrl.searchParams
+    const countryCode = new URL(request.url).searchParams
       .get("countryCode")
       ?.trim()
       .toUpperCase();

@@ -1,8 +1,6 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { stripe } from "../../../../lib/stripe";
 import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
-
 export async function GET(request: NextRequest) {
   try {
     // 1. Authenticate the customer.

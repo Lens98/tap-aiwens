@@ -109,18 +109,27 @@ export async function POST(request: NextRequest) {
         );
       }
 
-      const expectedAmount = Math.round(Number(order.amount) * 100);
+      const expectedAmount = Math.round(
+  Number(order.customer_total) * 100
+);
       const metadata = session.metadata;
       const isGiftCardOrder = order.transaction_type === "giftcard";
 
       const commonPaymentValid =
-        session.currency === "usd" &&
-        session.amount_total === expectedAmount &&
-        session.client_reference_id === order.id &&
-        metadata?.orderId === order.id &&
-        metadata?.userId === order.user_id &&
-        metadata?.type === order.transaction_type &&
-        Number(metadata?.amount) === Number(order.amount);
+  session.currency === "usd" &&
+  session.amount_total === expectedAmount &&
+  session.client_reference_id === order.id &&
+  metadata?.orderId === order.id &&
+  metadata?.userId === order.user_id &&
+  metadata?.type === order.transaction_type &&
+  Number(metadata?.amount) === Number(order.amount) &&
+  (
+    isGiftCardOrder ||
+    (
+      Number(metadata?.serviceFee) === Number(order.service_fee) &&
+      Number(metadata?.customerTotal) === Number(order.customer_total)
+    )
+  );
 
       const serviceMetadataValid = isGiftCardOrder
         ? metadata?.giftcardProductId === String(order.giftcard_product_id) &&

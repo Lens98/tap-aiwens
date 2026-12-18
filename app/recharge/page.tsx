@@ -275,7 +275,19 @@ router.push(
   const selectedFlag =
   getFlagEmoji(countries.find((c) => c.name === country)?.isoName || "") ||
   "🌍";
+  const destinationAmount =
+  operator?.fx?.rate && Number(amount) > 0
+    ? Number(amount) * operator.fx.rate
+    : null;
 
+const destinationCurrency =
+  operator?.destinationCurrencyCode ||
+  operator?.fx?.currencyCode ||
+  "";
+
+const destinationSymbol =
+  operator?.destinationCurrencySymbol ||
+  destinationCurrency;
   const amountIsValid =
     operator !== null &&
     amount.trim() !== "" &&
@@ -604,6 +616,29 @@ router.push(
                       </span>
                     </div>
                   </div>
+                  <div className="mt-5 border-t border-white/20 pt-5">
+  <p className="text-sm font-medium text-blue-200">
+    Estimated recipient receives
+  </p>
+
+  {destinationAmount !== null ? (
+    <p className="mt-2 text-2xl font-extrabold text-emerald-300 sm:text-3xl">
+      {destinationSymbol}{" "}
+      {destinationAmount.toLocaleString(undefined, {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })}
+    </p>
+  ) : (
+    <p className="mt-2 text-lg font-semibold text-blue-100">
+      Estimate unavailable
+    </p>
+  )}
+
+  <p className="mt-2 text-xs text-blue-200">
+    This is an estimate. The final amount received may vary.
+  </p>
+</div>
                 </div>
 
                 {/* BENEFITS */}

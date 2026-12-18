@@ -264,18 +264,18 @@ saved_payment_method_options: {
       },
     ],
 
-    metadata: {
-      orderId,
-      userId: user.id,
-      type: "giftcard",
-      giftcardProductId: productId.toString(),
-      giftcardProductName: productName,
-      giftcardBrand: brandName,
-      giftcardRecipientEmail: recipientEmail,
-      giftcardFaceValue: faceValue.toFixed(2),
-      giftcardCurrencyCode: "USD",
-      amount: customerPrice.toFixed(2),
-    },
+  metadata: {
+  orderId,
+  userId: user.id,
+  type: "giftcard",
+  giftcardProductId: productId.toString(),
+  giftcardProductName: productName,
+  giftcardBrand: brandName,
+  giftcardRecipientEmail: recipientEmail,
+  giftcardFaceValue: faceValue.toFixed(2),
+  giftcardCurrencyCode: "USD",
+  amount: customerPrice.toFixed(2),
+},
 
    success_url: `${origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
 
@@ -307,7 +307,9 @@ onSessionCreated(session.id);
       operator_id: null,
       operator_name: null,
       amount: customerPrice,
-      currency: "usd",
+service_fee: 0,
+customer_total: customerPrice,
+currency: "usd",
       giftcard_product_id: productId,
       giftcard_product_name: productName,
       giftcard_brand: brandName,
@@ -603,8 +605,18 @@ const {
 
     const normalizedPhone = phone.replace(/\D/g, "");
 
-    // Generate the order ID before creating the Stripe session.
-    const orderId = crypto.randomUUID();
+   // Generate the order ID before creating the Stripe session.
+const orderId = crypto.randomUUID();
+
+// Calculate the service fee: 5%, with a $0.99 minimum.
+const serviceFeeCents = Math.max(
+  99,
+  Math.round(numericAmount * 5)
+);
+
+const serviceFee = serviceFeeCents / 100;
+
+const customerTotal = numericAmount + serviceFee;
 
     // Create Stripe Checkout using verified information.
     const session = await stripe.checkout.sessions.create({
@@ -618,24 +630,35 @@ saved_payment_method_options: {
       client_reference_id: orderId,
 
       line_items: [
-        {
-          price_data: {
-            currency: "usd",
-            product_data: {
-              name:
-                type === "bundle"
-                  ? `${verifiedOperatorName} Data Bundle`
-                  : `${verifiedOperatorName} Airtime Recharge`,
-              description:
-                type === "bundle"
-                  ? bundleDescription || "Mobile data bundle"
-                  : `Recharge for ${normalizedPhone}`,
-            },
-            unit_amount: Math.round(numericAmount * 100),
-          },
-          quantity: 1,
-        },
-      ],
+  {
+    price_data: {
+      currency: "usd",
+      product_data: {
+        name:
+          type === "bundle"
+            ? `${verifiedOperatorName} Data Bundle`
+            : `${verifiedOperatorName} Airtime Recharge`,
+        description:
+          type === "bundle"
+            ? bundleDescription || "Mobile data bundle"
+            : `Recharge for ${normalizedPhone}`,
+      },
+      unit_amount: Math.round(numericAmount * 100),
+    },
+    quantity: 1,
+  },
+  {
+    price_data: {
+      currency: "usd",
+      product_data: {
+        name: "GlobalRecharge Service Fee",
+        description: "5% service fee (minimum $0.99)",
+      },
+      unit_amount: serviceFeeCents,
+    },
+    quantity: 1,
+  },
+],
 
       metadata: {
         orderId,
@@ -680,9 +703,11 @@ saved_payment_method_options: {
         operator_id: numericOperatorId,
         operator_name: verifiedOperatorName,
         amount: numericAmount,
-        currency: "usd",
-        bundle_description: bundleDescription,
-        bundle_duration: bundleDuration,
+service_fee: serviceFee,
+customer_total: customerTotal,
+currency: "usd",
+bundle_description: bundleDescription,
+bundle_duration: bundleDuration,
       });
 
     if (databaseError) {

@@ -1,6 +1,4 @@
-
 import { NextResponse } from "next/server";
-
 export async function GET() {
   const mode = process.env.RELOADLY_MODE || "sandbox";
 

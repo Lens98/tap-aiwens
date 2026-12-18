@@ -10,7 +10,7 @@ const mobileLinks = [
   { label: "Recharge", href: "/recharge", icon: "▯" },
   { label: "Transactions", href: "/dashboard/transactions", icon: "▤" },
   { label: "Cards", href: "/dashboard/payment-methods", icon: "▱" },
-  { label: "Support", href: "/help", icon: "♧" },
+  { label: "Settings", href: "/dashboard/settings", icon: "⚙" },
 ];
 
 export default function CustomerBottomNav() {

@@ -1,7 +1,5 @@
-
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
-
 const SANDBOX_URL = "https://topups-sandbox.reloadly.com";
 const PRODUCTION_URL = "https://topups.reloadly.com";
 const AUTH_URL = "https://auth.reloadly.com/oauth/token";
