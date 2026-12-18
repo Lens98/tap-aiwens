@@ -319,26 +319,6 @@ export default function HelpPage() {
           </div>
         </div>
       </section>
-
-      {/* FOOTER */}
-      <footer className="bg-[#071936] px-6 py-8 text-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
-          <p className="text-lg font-bold">
-            Global<span className="text-blue-400">Recharge</span>
-          </p>
-
-          <div className="flex flex-wrap gap-5 text-sm text-gray-400">
-            <a href="/" className="hover:text-white">Home</a>
-            <a href="/recharge" className="hover:text-white">Recharge</a>
-            <a href="/countries" className="hover:text-white">Countries</a>
-            <a href="/data-bundles" className="hover:text-white">Data Bundles</a>
-          </div>
-
-          <p className="text-sm text-gray-400">
-            © 2026 Tap Aiwens. All rights reserved.
-          </p>
-        </div>
-      </footer>
       <CustomerBottomNav />
     </main>
   );
