@@ -323,7 +323,13 @@ const customerTotal = numericAmount + serviceFee;
           </p>
         </div>
       </section>
-
+<button
+  type="button"
+  onClick={() => window.history.back()}
+  className="mb-4 inline-flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#0b2855] transition hover:bg-blue-50"
+>
+  ← Back
+</button>
       
 <section className="mx-auto max-w-2xl px-4 py-6 sm:px-6 sm:py-8">
   <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
@@ -506,24 +512,6 @@ const customerTotal = numericAmount + serviceFee;
     </div>
   </div>
 </section>
-
-
-      <footer className="bg-[#071936] px-4 py-6 text-white sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
-          <p className="text-lg font-bold">
-            Global<span className="text-blue-400">Recharge</span>
-          </p>
-          <div className="flex flex-wrap gap-5 text-sm text-gray-400">
-            <a href="/" className="hover:text-white">Home</a>
-            <a href="/countries" className="hover:text-white">Countries</a>
-            <a href="/recharge" className="hover:text-white">Recharge</a>
-            <a href="/help" className="hover:text-white">Help</a>
-          </div>
-          <p className="text-sm text-gray-400">
-            © 2026 Tap Aiwens. All rights reserved.
-          </p>
-        </div>
-      </footer>
     </main>
   );
 }
