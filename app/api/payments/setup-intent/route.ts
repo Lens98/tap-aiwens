@@ -28,6 +28,16 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
+    // Google Play reviewer demo account: block saving payment cards.
+if (user.email?.trim().toLowerCase() === "demo@tapaiwens.com") {
+  return NextResponse.json(
+    {
+      error: "Demo accounts cannot save payment cards.",
+      demoAccount: true,
+    },
+    { status: 403 }
+  );
+}
 
    // Find the customer's existing Stripe Customer.
 const stripeMode = process.env.STRIPE_MODE || "sandbox";

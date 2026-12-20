@@ -18,6 +18,8 @@ async function getAuthenticatedCustomer(request: NextRequest) {
   } = await supabaseAdmin.auth.getUser(accessToken);
 
   if (error || !user) return null;
+  const isDemoAccount =
+  user.email?.trim().toLowerCase() === "demo@tapaiwens.com";
 
   const stripeMode = process.env.STRIPE_MODE || "sandbox";
 
@@ -38,6 +40,7 @@ if (profileError) throw profileError;
 return {
   user,
   stripeCustomerId: profile?.stripe_customer_id || null,
+  isDemoAccount,
 };
 }
 
@@ -52,6 +55,15 @@ export async function GET(request: NextRequest) {
         { status: 401 }
       );
     }
+    if (auth.isDemoAccount) {
+  return NextResponse.json(
+    {
+      error: "Demo accounts cannot manage payment cards.",
+      demoAccount: true,
+    },
+    { status: 403 }
+  );
+}
 
     if (!auth.stripeCustomerId) {
       return NextResponse.json({
@@ -122,6 +134,15 @@ export async function PATCH(request: NextRequest) {
         { status: 401 }
       );
     }
+    if (auth.isDemoAccount) {
+  return NextResponse.json(
+    {
+      error: "Demo accounts cannot manage payment cards.",
+      demoAccount: true,
+    },
+    { status: 403 }
+  );
+}
 
     if (!auth.stripeCustomerId) {
       return NextResponse.json(
@@ -188,6 +209,15 @@ export async function DELETE(request: NextRequest) {
         { status: 401 }
       );
     }
+    if (auth.isDemoAccount) {
+  return NextResponse.json(
+    {
+      error: "Demo accounts cannot manage payment cards.",
+      demoAccount: true,
+    },
+    { status: 403 }
+  );
+}
 
     if (!auth.stripeCustomerId) {
       return NextResponse.json(

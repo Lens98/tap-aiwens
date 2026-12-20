@@ -49,6 +49,19 @@ function CheckoutContent() {
 
     loadCountryCodes();
   }, []);
+  useEffect(() => {
+  async function checkDemoAccount() {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+
+    const email = session?.user?.email?.trim().toLowerCase();
+
+    setIsDemoAccount(email === "demo@tapaiwens.com");
+  }
+
+  checkDemoAccount();
+}, []);
 
   const [country, setCountry] = useState("Haiti");
   const [phone, setPhone] = useState("");
@@ -67,6 +80,8 @@ function CheckoutContent() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [hasSubmitted, setHasSubmitted] = useState(false);
+  const [isDemoAccount, setIsDemoAccount] = useState(false);
+const [demoCompleted, setDemoCompleted] = useState(false);
   const [submissionError, setSubmissionError] = useState("");
   const [isRecovering, setIsRecovering] = useState(false);
   const [recoveryMessage, setRecoveryMessage] = useState("");
@@ -198,6 +213,15 @@ const customerTotal = numericAmount + serviceFee;
         );
         return;
       }
+      // Google Play demo checkout: simulate success without payment.
+if (
+  session.user.email?.trim().toLowerCase() ===
+  "demo@tapaiwens.com"
+) {
+  setDemoCompleted(true);
+  setHasSubmitted(true);
+  return;
+}
 
       const response = await fetch("/api/payments/create-checkout", {
         method: "POST",
@@ -425,9 +449,10 @@ const customerTotal = numericAmount + serviceFee;
     <div className="mt-6 rounded-xl bg-blue-50 p-4">
       <p className="font-semibold text-blue-900">Payment information</p>
       <p className="mt-2 text-sm leading-6 text-blue-800">
-        Your payment will be securely processed by Stripe. Your recharge
-        will be submitted only after your payment is verified.
-      </p>
+  {isDemoAccount
+    ? "Google Play reviewer demo: checkout is simulated. No payment will be taken and no recharge or gift card will be sent."
+    : "Your payment will be securely processed by Stripe. Your recharge will be submitted only after your payment is verified."}
+</p>
     </div>
 
     <div className="mt-6">
@@ -454,6 +479,19 @@ const customerTotal = numericAmount + serviceFee;
         Payment was cancelled. No recharge was submitted. You can try again.
       </div>
     )}
+    {demoCompleted && (
+  <div
+    role="status"
+    className="mt-4 rounded-xl border border-green-200 bg-green-50 p-5 text-green-900"
+  >
+    <h3 className="font-bold">Demo checkout completed!</h3>
+
+    <p className="mt-2 text-sm">
+      This was a simulated checkout for Google Play review. No payment was
+      taken, and no airtime, data bundle, or gift card was sent.
+    </p>
+  </div>
+)}
 
     {paymentSuccess && (
       <div role="status" className="mt-4 rounded-xl border border-green-200 bg-green-50 p-5 text-green-900">
@@ -496,19 +534,23 @@ const customerTotal = numericAmount + serviceFee;
       className="mt-6 w-full rounded-xl bg-[#0b2855] px-4 py-4 text-base font-bold text-white shadow-sm transition hover:bg-blue-900 focus:outline-none focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
     >
       {countriesLoading
-        ? "Loading..."
-        : isSubmitting
-          ? "Redirecting to Secure Payment..."
-          : hasSubmitted
-            ? "Opening Stripe Checkout..."
-            : paymentSuccess
-              ? "Payment Processing"
-              : `Pay $${customerTotal.toFixed(2)} Securely →`}
+  ? "Loading..."
+  : isSubmitting
+    ? "Redirecting to Secure Payment..."
+    : demoCompleted
+      ? "Demo Checkout Completed"
+      : hasSubmitted
+        ? "Opening Stripe Checkout..."
+        : paymentSuccess
+          ? "Payment Processing"
+          : `Pay $${customerTotal.toFixed(2)} Securely →`}
     </button>
 
     <div className="mt-4 flex items-center justify-center gap-2 text-sm text-gray-500">
-      <span>🔒</span>
-      <span>Secure payment powered by Stripe</span>
+      
+      <span>🔒 {isDemoAccount
+  ? "Demo mode — no real payment"
+  : "Secure payment powered by Stripe"}</span>
     </div>
   </div>
 </section>

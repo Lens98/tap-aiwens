@@ -108,6 +108,32 @@ export async function POST(request: NextRequest) {
           { status: 500 }
         );
       }
+      // Never fulfill orders belonging to the Google Play demo account.
+const { data: orderOwner, error: ownerError } =
+  await supabaseAdmin.auth.admin.getUserById(order.user_id);
+
+if (ownerError || !orderOwner.user) {
+  console.error("Could not verify payment order owner:", order.id);
+  return NextResponse.json(
+    { error: "Could not verify payment order owner." },
+    { status: 500 }
+  );
+}
+
+if (
+  orderOwner.user.email?.trim().toLowerCase() ===
+  "demo@tapaiwens.com"
+) {
+  console.warn("Blocked demo account fulfillment:", order.id);
+
+  await recordWebhookEvent(event);
+
+  return NextResponse.json({
+    received: true,
+    demoAccount: true,
+    message: "Demo account orders are not fulfilled."
+  });
+}
 
       const expectedAmount = Math.round(
   Number(order.customer_total) * 100

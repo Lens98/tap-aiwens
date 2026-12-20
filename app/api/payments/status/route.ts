@@ -26,7 +26,16 @@ export async function GET(request: NextRequest) {
         { status: 401 }
       );
     }
-
+  // Google Play reviewer demo account: block real payment status checks.
+if (user.email?.trim().toLowerCase() === "demo@tapaiwens.com") {
+  return NextResponse.json(
+    {
+      error: "Demo accounts do not have real payment transactions.",
+      demoAccount: true,
+    },
+    { status: 403 }
+  );
+}
     // 2. Validate the Stripe Checkout session ID.
     const sessionId = request.nextUrl.searchParams.get("session_id");
 

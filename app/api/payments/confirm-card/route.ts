@@ -28,7 +28,16 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
-
+  // Google Play reviewer demo account: block card confirmation.
+if (user.email?.trim().toLowerCase() === "demo@tapaiwens.com") {
+  return NextResponse.json(
+    {
+      error: "Demo accounts cannot save payment cards.",
+      demoAccount: true,
+    },
+    { status: 403 }
+  );
+}
     const body = await request.json();
 
 if (body.saveConsent !== true) {

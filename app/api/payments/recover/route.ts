@@ -28,6 +28,19 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
+    // Google Play reviewer demo account: block real recharges.
+if (
+  authData.user.email?.trim().toLowerCase() ===
+  "demo@tapaiwens.com"
+) {
+  return NextResponse.json(
+    {
+      error: "Demo accounts cannot process real recharges.",
+      demoAccount: true,
+    },
+    { status: 403 }
+  );
+}
 
     const body = await request.json();
     const sessionId = body.sessionId;

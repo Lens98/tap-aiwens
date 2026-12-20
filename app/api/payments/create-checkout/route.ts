@@ -422,6 +422,16 @@ if (!clientId || !clientSecret) {
         { status: 401 }
       );
     }
+    // Google Play reviewer demo account: block real payments.
+if (user.email?.trim().toLowerCase() === "demo@tapaiwens.com") {
+  return NextResponse.json(
+    {
+      error: "Demo accounts cannot make real payments.",
+      demoAccount: true,
+    },
+    { status: 403 }
+  );
+}
    const stripeCustomerId = await getOrCreateStripeCustomer(
   user,
   stripeMode as "sandbox" | "live"
