@@ -671,18 +671,19 @@ saved_payment_method_options: {
 ],
 
       metadata: {
-        orderId,
-        userId: user.id,
-        type,
-        countryCode,
-        phone: normalizedPhone,
-        amount: numericAmount.toFixed(2),
-        operatorId: numericOperatorId.toString(),
-        operatorName: verifiedOperatorName,
-        bundleDescription: bundleDescription || "",
-        bundleDuration: bundleDuration || "",
-      },
-
+  orderId,
+  userId: user.id,
+  type,
+  countryCode,
+  phone: normalizedPhone,
+  amount: numericAmount.toFixed(2),
+  operatorId: numericOperatorId.toString(),
+  operatorName: verifiedOperatorName,
+  bundleDescription: bundleDescription || "",
+  bundleDuration: bundleDuration || "",
+  serviceFee: serviceFee.toFixed(2),
+  customerTotal: customerTotal.toFixed(2),
+},
      success_url: `${request.nextUrl.origin}/payment/success?session_id={CHECKOUT_SESSION_ID}`,
 
       cancel_url:
