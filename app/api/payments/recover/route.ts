@@ -104,7 +104,9 @@ if (
     }
 
     // Verify every important payment detail.
-    const expectedAmount = Math.round(Number(order.amount) * 100);
+    const expectedAmount = Math.round(
+  Number(order.customer_total) * 100
+);
     const metadata = session.metadata;
 
     const paymentIsValid =
@@ -120,6 +122,8 @@ if (
       metadata?.phone === order.recipient_phone &&
       metadata?.operatorId === String(order.operator_id) &&
       Number(metadata?.amount) === Number(order.amount);
+      Number(metadata?.serviceFee) === Number(order.service_fee) &&
+Number(metadata?.customerTotal) === Number(order.customer_total)
 
     if (!paymentIsValid) {
       return NextResponse.json(
