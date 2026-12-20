@@ -146,7 +146,7 @@ if (
 
 const commonPaymentValid =
   session.currency === "usd" &&
-  session.livemode === true &&
+  session.livemode === (stripeMode === "live") &&
   session.payment_status === "paid" &&
   session.amount_total === expectedAmount &&
   session.client_reference_id === order.id &&
@@ -157,14 +157,10 @@ const commonPaymentValid =
   (
     isGiftCardOrder ||
     (
-      isLegacyPaidOrder ||
-      (
-        Number(metadata?.serviceFee) === Number(order.service_fee) &&
-        Number(metadata?.customerTotal) === Number(order.customer_total)
-      )
+      Number(metadata?.serviceFee) === Number(order.service_fee) &&
+      Number(metadata?.customerTotal) === Number(order.customer_total)
     )
   );
-
       const serviceMetadataValid = isGiftCardOrder
         ? metadata?.giftcardProductId === String(order.giftcard_product_id) &&
           metadata?.giftcardProductName === order.giftcard_product_name &&
