@@ -4,6 +4,7 @@ import { orderGiftCard } from "../../../../lib/reloadly-giftcards";
 import { stripe } from "../../../../lib/stripe";
 import { supabaseAdmin } from "../../../../lib/supabaseAdmin";
 import { submitReloadlyOrder } from "../../../../lib/reloadly";
+import { sendRechargeReceipt } from "../../../../lib/email";
 
 async function recordWebhookEvent(event: Stripe.Event) {
   const { error } = await supabaseAdmin.from("stripe_webhook_events").insert({
@@ -348,6 +349,11 @@ if (completionError) {
         });
 
         const transaction = result.transaction;
+        const supplierStatus = String(
+  transaction.status || "PENDING"
+).trim().toUpperCase();
+
+const rechargeCompleted = supplierStatus === "SUCCESSFUL";
         const { error: transactionError } = await supabaseAdmin
           .from("transactions")
           .insert({
@@ -388,18 +394,25 @@ if (completionError) {
           return NextResponse.json({ received: true });
         }
 
-const { error: completionError } = await supabaseAdmin
-  .from("payment_orders")
-  .update({
-    status: "completed",
-    reloadly_transaction_id: transaction.transactionId,
-    error_message: null,
-    updated_at: new Date().toISOString(),
-  })
-  .eq("id", claimedOrder.id)
-  .eq("status", "processing");
+const { data: completedOrder, error: completionError } =
+  await supabaseAdmin
+    .from("payment_orders")
+    .update({
+      status: rechargeCompleted
+        ? "completed"
+        : "reconciliation_required",
+      reloadly_transaction_id: transaction.transactionId,
+      error_message: rechargeCompleted
+        ? null
+        : `Reloadly recharge status is ${supplierStatus}. Delivery must be verified.`,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", claimedOrder.id)
+    .eq("status", "processing")
+    .select("id")
+    .maybeSingle();
 
-if (completionError) {
+if (completionError || !completedOrder) {
   console.error(
     "Recharge order completion update failed:",
     completionError
@@ -414,8 +427,53 @@ if (completionError) {
       updated_at: new Date().toISOString(),
     })
     .eq("id", claimedOrder.id);
-}
 
+  await recordWebhookEvent(event);
+  return NextResponse.json({ received: true });
+}
+       // Send a receipt only after Reloadly confirms SUCCESSFUL.
+if (rechargeCompleted && orderOwner.user.email) {
+  const { data: receiptClaim, error: receiptClaimError } =
+    await supabaseAdmin
+      .from("transactions")
+      .update({ receipt_email_status: "sending" })
+      .eq("reloadly_transaction_id", transaction.transactionId)
+      .eq("receipt_email_status", "not_sent")
+      .select("id")
+      .maybeSingle();
+
+  if (receiptClaimError) {
+    console.error("Could not claim receipt email:", receiptClaimError);
+  } else if (receiptClaim) {
+    try {
+      await sendRechargeReceipt({
+        customerEmail: orderOwner.user.email,
+        transactionType: claimedOrder.transaction_type,
+        operatorName: result.operatorName,
+        recipientPhone: claimedOrder.recipient_phone,
+        amount: Number(
+          transaction.requestedAmount ?? claimedOrder.amount
+        ),
+        currency: transaction.requestedAmountCurrencyCode || "USD",
+        transactionId: String(transaction.transactionId),
+      });
+
+      await supabaseAdmin
+        .from("transactions")
+        .update({ receipt_email_status: "sent" })
+        .eq("id", receiptClaim.id);
+
+      console.log("Recharge receipt email sent.");
+    } catch (emailError) {
+      console.error("Recharge receipt email failed:", emailError);
+
+      await supabaseAdmin
+        .from("transactions")
+        .update({ receipt_email_status: "failed" })
+        .eq("id", receiptClaim.id);
+    }
+  }
+}
 
         await recordWebhookEvent(event);
         console.log(

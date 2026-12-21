@@ -315,150 +315,156 @@ export default function TransactionsPage() {
             </div>
           </div>
         ) : (
-          <div className="space-y-4">
-            {transactions.map((transaction) => (
-              <article
-                key={transaction.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6"
-              >
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
-                  <div className="min-w-0">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold uppercase text-blue-700">
-                        
-{transaction.transaction_type === "giftcard"
-  ? "Gift Card"
-  : transaction.transaction_type === "bundle"
-    ? "Data Bundle"
-    : "Airtime"}
+          <div className="space-y-3">
+  {transactions.map((transaction) => (
+    <article
+      key={transaction.id}
+      className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+    >
+      {/* Compact summary */}
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700">
+              {transaction.transaction_type === "giftcard"
+                ? "Gift Card"
+                : transaction.transaction_type === "bundle"
+                  ? "Data Bundle"
+                  : "Airtime"}
+            </span>
 
-                      </span>
-                      <span
-                        className={`rounded-full border px-3 py-1 text-xs font-semibold ${statusStyle(
-                          transaction.status
-                        )}`}
-                      >
-                        {transaction.status}
-                      </span>
-                    </div>
-
-                    <h3 className="mt-4 text-lg font-bold text-slate-900">
-                      {transaction.transaction_type === "giftcard"
-  ? transaction.giftcard_product_name || "Gift Card"
-  : transaction.operator_name || "Mobile recharge"}
-                    </h3>
-                    <p className="mt-1 text-sm text-slate-500">
-                      {transaction.transaction_type === "giftcard"
-  ? `Recipient: ${transaction.giftcard_recipient_email || "Not available"}`
-  : `${transaction.country_code || "—"} · ${transaction.recipient_phone || "—"}`}
-                    </p>
-
-                    {transaction.transaction_type === "giftcard" ? (
-  <p className="mt-3 text-sm text-slate-600">
-    {transaction.giftcard_brand || "Gift Card"} · Face value:{" "}
-    {formatMoney(
-      transaction.giftcard_face_value ?? null,
-      transaction.giftcard_currency_code
-    )}
-  </p>
-) : transaction.bundle_description ? (
-  <p className="mt-3 text-sm text-slate-600">
-    {transaction.bundle_description}
-    {transaction.bundle_duration
-      ? ` · ${transaction.bundle_duration}`
-      : ""}
-  </p>
-) : null}
-                      <p className="mt-3 text-sm text-slate-600">
-                        {transaction.bundle_description}
-                        {transaction.bundle_duration
-                          ? ` · ${transaction.bundle_duration}`
-                          : ""}
-                      </p>
-                    
-                  </div>
-
-                  <div className="sm:text-right">
-                    <p className="text-2xl font-bold text-slate-900">
-                      {formatMoney(
-                        transaction.amount,
-                        transaction.sender_currency_code || "USD"
-                      )}
-                    </p>
-                    <p className="mt-1 text-xs text-slate-400">
-                      Order amount
-                    </p>
-                  </div>
-                </div>
-
-                <div className="mt-5 flex flex-col gap-4 border-t border-slate-100 pt-5 sm:flex-row sm:items-end sm:justify-between">
-                  <div className="grid flex-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                      Transaction reference
-                    </p>
-                    <p className="mt-1 break-all text-sm font-semibold text-slate-700">
-                      {transaction.custom_identifier ||
-                        transaction.reloadly_transaction_id ||
-                        "Not available"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                      Reloadly transaction ID
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-slate-700">
-                      {transaction.reloadly_transaction_id ?? "Pending"}
-                    </p>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                      Date
-                    </p>
-                    <p className="mt-1 text-sm font-semibold text-slate-700">
-                      {formatDate(transaction.created_at)}
-                    </p>
-                  </div>
-
-                  {transaction.delivered_amount !== null && (
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-slate-400">
-                        Delivered value (equivalent)
-                      </p>
-                      <p className="mt-1 text-sm font-semibold text-slate-700">
-                        {formatMoney(
-                          transaction.delivered_amount,
-                          transaction.delivered_currency_code
-                        )}
-                      </p>
-                    </div>
-                  )}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleRefreshTransactionStatus(transaction.reloadly_transaction_id)
-                    }
-                    disabled={
-  transaction.transaction_type === "giftcard" ||
-  !transaction.reloadly_transaction_id ||
-  refreshingTransactionId === transaction.reloadly_transaction_id
-}
-                    className="shrink-0 rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    {transaction.transaction_type === "giftcard"
-  ? "Email delivery by Reloadly"
-  : refreshingTransactionId === transaction.reloadly_transaction_id
-    ? "Checking..."
-    : "↻ Refresh status"}
-                  </button>
-                </div>
-              </article>
-            ))}
+            <span
+              className={`rounded-full border px-2.5 py-1 text-xs font-semibold ${statusStyle(
+                transaction.status
+              )}`}
+            >
+              {transaction.status}
+            </span>
           </div>
+
+          <h3 className="truncate font-bold text-slate-900">
+            {transaction.transaction_type === "giftcard"
+              ? transaction.giftcard_product_name || "Gift Card"
+              : transaction.operator_name || "Mobile recharge"}
+          </h3>
+
+          <p className="mt-1 truncate text-xs text-slate-500">
+            {transaction.transaction_type === "giftcard"
+              ? transaction.giftcard_recipient_email || "Recipient unavailable"
+              : `${transaction.country_code || "—"} · ${transaction.recipient_phone || "—"}`}
+          </p>
+
+          <p className="mt-1 text-xs text-slate-400">
+            {formatDate(transaction.created_at)}
+          </p>
+        </div>
+
+        <div className="shrink-0 text-right">
+          <p className="text-lg font-bold text-slate-900">
+            {formatMoney(
+              transaction.amount,
+              transaction.sender_currency_code || "USD"
+            )}
+          </p>
+          <p className="text-xs text-slate-400">Order amount</p>
+        </div>
+      </div>
+
+      {/* Expandable details */}
+      <details className="mt-3 border-t border-slate-100 pt-3">
+        <summary className="cursor-pointer text-sm font-semibold text-blue-700">
+          View transaction details
+        </summary>
+
+        <div className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+          <div>
+            <p className="text-xs text-slate-400">Transaction reference</p>
+            <p className="break-all font-semibold text-slate-700">
+              {transaction.custom_identifier ||
+                transaction.reloadly_transaction_id ||
+                "Not available"}
+            </p>
+          </div>
+
+          <div>
+            <p className="text-xs text-slate-400">Reloadly transaction ID</p>
+            <p className="font-semibold text-slate-700">
+              {transaction.reloadly_transaction_id ?? "Pending"}
+            </p>
+          </div>
+
+          {transaction.transaction_type === "giftcard" ? (
+            <>
+              <div>
+                <p className="text-xs text-slate-400">Gift card brand</p>
+                <p className="font-semibold text-slate-700">
+                  {transaction.giftcard_brand || "—"}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs text-slate-400">Gift card value</p>
+                <p className="font-semibold text-slate-700">
+                  {formatMoney(
+                    transaction.giftcard_face_value,
+                    transaction.giftcard_currency_code
+                  )}
+                </p>
+              </div>
+            </>
+          ) : (
+            <>
+              {transaction.bundle_description && (
+                <div>
+                  <p className="text-xs text-slate-400">Bundle</p>
+                  <p className="font-semibold text-slate-700">
+                    {transaction.bundle_description}
+                    {transaction.bundle_duration
+                      ? ` · ${transaction.bundle_duration}`
+                      : ""}
+                  </p>
+                </div>
+              )}
+
+              {transaction.delivered_amount !== null && (
+                <div>
+                  <p className="text-xs text-slate-400">Delivered value</p>
+                  <p className="font-semibold text-slate-700">
+                    {formatMoney(
+                      transaction.delivered_amount,
+                      transaction.delivered_currency_code
+                    )}
+                  </p>
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() =>
+            handleRefreshTransactionStatus(
+              transaction.reloadly_transaction_id
+            )
+          }
+          disabled={
+            transaction.transaction_type === "giftcard" ||
+            !transaction.reloadly_transaction_id ||
+            refreshingTransactionId === transaction.reloadly_transaction_id
+          }
+          className="mt-4 rounded-lg border border-blue-200 px-3 py-2 text-xs font-semibold text-blue-700 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          {transaction.transaction_type === "giftcard"
+            ? "Email delivery by Reloadly"
+            : refreshingTransactionId === transaction.reloadly_transaction_id
+              ? "Checking..."
+              : "↻ Refresh status"}
+        </button>
+      </details>
+    </article>
+  ))}
+</div>
         )}
       </section>
 
