@@ -1,4 +1,6 @@
+
 import { Resend } from "resend";
+
 type RechargeReceipt = {
   customerEmail: string;
   transactionType: string;
@@ -7,16 +9,51 @@ type RechargeReceipt = {
   amount: number;
   currency: string;
   transactionId: string;
+  serviceFee?: number;
+  customerTotal?: number;
 };
+
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;",
+    };
+
+    return entities[character];
+  });
+}
 
 export async function sendRechargeReceipt(
   receipt: RechargeReceipt
 ) {
   const from = process.env.RESEND_FROM_EMAIL;
-  const resend = new Resend(process.env.RESEND_API_KEY);
-  if (!process.env.RESEND_API_KEY || !from) {
+  const apiKey = process.env.RESEND_API_KEY;
+
+  if (!apiKey || !from) {
     throw new Error("Email service is not configured.");
   }
+
+  const resend = new Resend(apiKey);
+
+  const transactionType = escapeHtml(receipt.transactionType);
+  const operatorName = escapeHtml(receipt.operatorName);
+  const recipientPhone = escapeHtml(receipt.recipientPhone);
+  const transactionId = escapeHtml(receipt.transactionId);
+  const currency = escapeHtml(receipt.currency);
+
+  const feeRow =
+    receipt.serviceFee !== undefined
+      ? `<p><strong>Service fee:</strong> ${receipt.serviceFee.toFixed(2)} ${currency}</p>`
+      : "";
+
+  const totalRow =
+    receipt.customerTotal !== undefined
+      ? `<p><strong>Total paid:</strong> ${receipt.customerTotal.toFixed(2)} ${currency}</p>`
+      : "";
 
   const { data, error } = await resend.emails.send({
     from,
@@ -28,11 +65,13 @@ export async function sendRechargeReceipt(
         <h2>Recharge successful!</h2>
         <p>Your recharge has been successfully processed.</p>
         <hr />
-        <p><strong>Service:</strong> ${receipt.transactionType}</p>
-        <p><strong>Operator:</strong> ${receipt.operatorName}</p>
-        <p><strong>Recipient:</strong> ${receipt.recipientPhone}</p>
-        <p><strong>Amount:</strong> ${receipt.amount} ${receipt.currency}</p>
-        <p><strong>Transaction ID:</strong> ${receipt.transactionId}</p>
+        <p><strong>Service:</strong> ${transactionType}</p>
+        <p><strong>Operator:</strong> ${operatorName}</p>
+        <p><strong>Recipient:</strong> ${recipientPhone}</p>
+        <p><strong>Recharge amount:</strong> ${receipt.amount.toFixed(2)} ${currency}</p>
+        ${feeRow}
+        ${totalRow}
+        <p><strong>Transaction ID:</strong> ${transactionId}</p>
         <hr />
         <p>Thank you for choosing Tap Aiwens.</p>
       </div>
